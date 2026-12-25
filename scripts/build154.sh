@@ -24,10 +24,14 @@ if [[ "${1:-}" == "--dependencies-only" ]]; then
 fi
 mkdir -p build154
 out="$(pwd)/build154"
+swift_flags=()
+if [[ "$(xcrun --sdk iphoneos --show-sdk-version)" == 26.* ]]; then
+  swift_flags=('SWIFT_ACTIVE_COMPILATION_CONDITIONS=$(inherited) MINIS_XCODE26')
+fi
 xcodebuild -project src/ios/Minis.xcodeproj -scheme Minis -configuration Release \
   -destination 'generic/platform=iOS' -derivedDataPath "$out/DerivedData" \
   CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" DEVELOPMENT_TEAM="" \
-  ARCHS=arm64 ONLY_ACTIVE_ARCH=NO build -quiet
+  ARCHS=arm64 ONLY_ACTIVE_ARCH=NO "${swift_flags[@]}" build -quiet
 stage="$(mktemp -d)"
 app="$stage/Payload/Minis.app"
 mkdir -p "$stage/Payload"

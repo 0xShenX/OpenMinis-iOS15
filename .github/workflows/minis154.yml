@@ -7,7 +7,7 @@ permissions:
   contents: read
 jobs:
   build:
-    runs-on: xcode-27
+    runs-on: macos-26
     timeout-minutes: 110
     steps:
       - uses: actions/checkout@v5
@@ -19,6 +19,7 @@ jobs:
           cache-dependency-path: deps/rclone-mobile/go.sum
       - name: Prepare Xcode and native toolchain
         run: |
+          sudo xcode-select -s /Applications/Xcode_26.6.app/Contents/Developer
           xcodebuild -version
           brew install llvm lld libarchive pkg-config meson ninja
           xcodebuild -downloadComponent MetalToolchain || true
@@ -32,7 +33,7 @@ jobs:
             deps/resources
             deps/include
             vendor/RealTimeCutVADLibrary/Frameworks
-          key: minis154-arm64-v1-${{ hashFiles('deps/build*.sh','scripts/build154.sh','deps/rclone-mobile/**','.gitmodules') }}
+          key: minis154-arm64-sdk26-v1-${{ hashFiles('deps/build*.sh','scripts/build154.sh','deps/rclone-mobile/**','.gitmodules') }}
       - name: Prepare native dependencies
         env:
           RESTORED: ${{ steps.native.outputs.cache-hit }}
