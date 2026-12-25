@@ -141,12 +141,15 @@ build_fakefsify() {
         # host-side tool that runs on this Mac and never ships to a device, so
         # a failed assert is a loud build failure rather than a user crash —
         # which is what we want while generating a rootfs.
+        # Only fakefsify runs on this Mac. Keep the rootfs and device kernel ARM64.
+        local tool_guest=arm64
+        if [[ "$(uname -m)" == "x86_64" ]]; then tool_guest=x86; fi
         meson setup "$BUILD_DIR" \
             --buildtype=release \
             -Dlog="" \
             -Dkernel=ish \
             -Dengine=asbestos \
-            -Dguest_arch=arm64
+            -Dguest_arch="$tool_guest"
     fi
 
     # Build only fakefsify

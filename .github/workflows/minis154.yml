@@ -7,7 +7,7 @@ permissions:
   contents: read
 jobs:
   build:
-    runs-on: macos-26
+    runs-on: macos-26-intel
     timeout-minutes: 110
     steps:
       - uses: actions/checkout@v5
@@ -33,7 +33,7 @@ jobs:
             deps/resources
             deps/include
             vendor/RealTimeCutVADLibrary/Frameworks
-          key: minis154-arm64-sdk26-v1-${{ hashFiles('deps/build*.sh','scripts/build154.sh','deps/rclone-mobile/**','.gitmodules') }}
+          key: minis154-intel-host-sdk26-v1-${{ hashFiles('deps/build*.sh','scripts/build154.sh','deps/rclone-mobile/**','.gitmodules') }}
       - name: Prepare native dependencies
         env:
           RESTORED: ${{ steps.native.outputs.cache-hit }}
