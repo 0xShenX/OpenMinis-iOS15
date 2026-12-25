@@ -25,7 +25,15 @@ jobs:
           create-args: >-
             -c conda-forge
             python=3.12 meson ninja pkg-config libarchive lld=20.1.8
-          init-shell: ""
+          init-shell: 'none'
+          post-cleanup: 'none'
+          condarc: |
+            channels:
+              - conda-forge
+            remote_connect_timeout_secs: 120
+            remote_read_timeout_secs: 240
+            remote_max_retries: 4
+            download_threads: 2
       - name: Prepare Xcode and native toolchain
         env:
           HOST_TOOLS: ${{ steps.host.outputs.environment-path }}
