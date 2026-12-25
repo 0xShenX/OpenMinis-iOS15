@@ -17,13 +17,30 @@ jobs:
         with:
           go-version: '1.26.x'
           cache-dependency-path: deps/rclone-mobile/go.sum
+      - name: Install prebuilt Intel host tools
+        uses: mamba-org/setup-micromamba@f457c30a868e4760d3a6fcea5f25dc655b8edf39 # v3.2.1
+        id: host
+        with:
+          environment-name: host
+          create-args: >-
+            -c conda-forge
+            python=3.12 meson ninja pkg-config libarchive lld=20.1.8
+          init-shell: ""
       - name: Prepare Xcode and native toolchain
+        env:
+          HOST_TOOLS: ${{ steps.host.outputs.environment-path }}
         run: |
           sudo xcode-select -s /Applications/Xcode_26.6.app/Contents/Developer
           xcodebuild -version
-          brew install llvm lld libarchive pkg-config meson ninja
+          if [[ ! -x "$HOST_TOOLS/bin/ld.lld" && -x "$HOST_TOOLS/bin/lld" ]]; then
+            ln -s lld "$HOST_TOOLS/bin/ld.lld"
+          fi
+          test -x "$HOST_TOOLS/bin/ld.lld"
+          test -x /usr/local/opt/llvm@20/bin/clang
+          echo "MINIS_HOST_TOOLS=$HOST_TOOLS" >> "$GITHUB_ENV"
+          echo "MINIS_LLVM_BIN=/usr/local/opt/llvm@20/bin" >> "$GITHUB_ENV"
           xcodebuild -downloadComponent MetalToolchain || true
-      - uses: actions/cache/restore@v4
+      - uses: actions/cache/restore@v5
         id: native
         with:
           path: |
@@ -40,7 +57,7 @@ jobs:
         run: bash scripts/build154.sh --dependencies-only
       - name: Save native dependencies before Xcode compilation
         if: steps.native.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v5
         with:
           key: ${{ steps.native.outputs.cache-primary-key }}
           path: |

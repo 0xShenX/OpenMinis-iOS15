@@ -2,7 +2,13 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 export DEVELOPER_DIR="$(xcode-select -p)"
-export PATH="$(brew --prefix llvm)/bin:$(brew --prefix lld)/bin:$PATH"
+if [[ -n "${MINIS_HOST_TOOLS:-}" ]]; then
+  export PATH="$MINIS_LLVM_BIN:$MINIS_HOST_TOOLS/bin:$PATH"
+  export PKG_CONFIG_PATH="$MINIS_HOST_TOOLS/lib/pkgconfig"
+  pkg-config --modversion libarchive
+else
+  export PATH="$(brew --prefix llvm)/bin:$(brew --prefix lld)/bin:$PATH"
+fi
 export RUNNER_TEMP="$(mktemp -d)"
 export NATIVE_CXX_SHA=1648fc13a04a90521a2ef3887885ef2506208605
 export ONNX_URL=https://github.com/helloooideeeeea/RealTimeCutVADLibraryForXCFramework/releases/download/v1.0.0/onnxruntime.xcframework.zip

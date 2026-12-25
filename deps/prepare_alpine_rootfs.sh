@@ -76,6 +76,7 @@ check_prerequisites() {
 
     # Check for libarchive
     LIBARCHIVE_FOUND=0
+    if pkg-config --exists libarchive; then LIBARCHIVE_FOUND=1; fi
     for dir in "/opt/homebrew/opt/libarchive" "/usr/local/opt/libarchive" "/usr"; do
         if [ -f "$dir/lib/libarchive.dylib" ] || [ -f "$dir/lib/libarchive.a" ] || [ -f "$dir/lib/libarchive.so" ]; then
             LIBARCHIVE_FOUND=1
