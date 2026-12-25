@@ -233,7 +233,12 @@ struct ChatToolbarHost<Title: View, Trailing: View>: View, Equatable {
 
     @ViewBuilder
     private var toolbarHost: some View {
-        if showsTrailing {
+        if showsTrailing && trailingCollapsed {
+            toolbarAnchor.toolbar {
+                ToolbarItem(placement: .principal) { title() }
+                ChatCollapsedTrailingItem(content: trailing)
+            }
+        } else if showsTrailing {
             toolbarAnchor.toolbar {
                 ToolbarItem(placement: .principal) { title() }
                 ToolbarItem(placement: .topBarTrailing) { trailing() }
@@ -249,16 +254,6 @@ struct ChatToolbarHost<Title: View, Trailing: View>: View, Equatable {
         Color.clear
             .frame(width: 0, height: 0)
             .allowsHitTesting(false)
-            .toolbar {
-                ToolbarItem(placement: .principal) { title() }
-                if showsTrailing {
-                    if trailingCollapsed {
-                        ChatCollapsedTrailingItem(content: trailing)
-                    } else {
-                        ToolbarItem(placement: .topBarTrailing) { trailing() }
-                    }
-                }
-            }
     }
 }
 
@@ -271,12 +266,7 @@ struct ChatCollapsedTrailingItem<Content: View>: ToolbarContent {
     let content: () -> Content
 
     var body: some ToolbarContent {
-        if #available(iOS 26.0, *) {
-            ToolbarItem(placement: .topBarTrailing) { collapsed }
-                .sharedBackgroundVisibility(.hidden)
-        } else {
-            ToolbarItem(placement: .topBarTrailing) { collapsed }
-        }
+        ToolbarItem(placement: .topBarTrailing) { collapsed }
     }
 
     private var collapsed: some View {
@@ -455,18 +445,6 @@ private struct ChatTrailingMenu: View, Equatable {
             // either is on. Not on a Mac: no auto-lock, no OLED to protect.
             if !ProcessInfo.processInfo.isiOSAppOnMac {
                 Menu {
-                    // [T-auto-compact-budget] The soft budget was only
-                    // reachable from the near-capacity alert; this is the
-                    // discoverable switch next to the other chat toggles.
-                    Toggle(isOn: Binding(
-                        get: { AutoCompactionPreferences.enabled },
-                        set: { newValue in
-                            guard newValue != AutoCompactionPreferences.enabled else { return }
-                            UserDefaults.standard.set(newValue, forKey: AutoCompactionPreferences.enabledKey)
-                        }
-                    )) {
-                        Label(AppLocalized("Auto Compaction"), systemImage: "arrow.triangle.2.circlepath")
-                    }
                     Toggle(isOn: Binding(
                         get: { keepAwakeEnabled },
                         set: { setKeepAwake($0) }
@@ -1192,8 +1170,10 @@ struct ChatNavMenuBarItemInstaller: UIViewRepresentable {
                 let install: () -> Void = { [weak self] in self?.ensureInstalled(reason: "kvo") }
                 observations = [
                     target.observe(\.rightBarButtonItems, options: [.new]) { _, _ in install() },
-                    target.observe(\.trailingItemGroups, options: [.new]) { _, _ in install() },
                 ]
+                if #available(iOS 16.0, *) {
+                    observations.append(target.observe(\.trailingItemGroups, options: [.new]) { _, _ in install() })
+                }
                 ChatNavMenuBarItem.logger.info("[NavMenu] attach host=\(type(of: vc))")
             }
             // [FIX-261106-03] The page now in the window owns this bar.

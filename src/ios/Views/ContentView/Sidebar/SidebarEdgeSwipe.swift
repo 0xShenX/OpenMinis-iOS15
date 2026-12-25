@@ -234,9 +234,11 @@ struct SidebarEdgeSwipe: UIViewRepresentable {
             revealed = true
             log.info("\(source) shows the list column (inward=\(Int(inward)) speed=\(Int(speed)))")
             UIImpactFeedbackGenerator(style: .light).impactOccurred()
-            let visibility = ContentView.columnVisibilityBinding(stored)
-            withAnimation(.easeOut(duration: 0.3)) {
-                visibility.wrappedValue = .all
+            if #available(iOS 16.0, *) {
+                let visibility = ContentView.columnVisibilityBinding(stored)
+                withAnimation(.easeOut(duration: 0.3)) { visibility.wrappedValue = .all }
+            } else {
+                stored.wrappedValue = "all"
             }
         }
 

@@ -143,7 +143,6 @@ extension CollectionViewMessageListV3.Coordinator {
                     // preview thumbnail.
                     .environment(\.toolCapsuleCap, previewTuck.capsuleCap)
                 }
-                cell.applyContentConfiguration(config)
 
             case .toolGroup(let msgId, let firstBlockId):
                 guard let msgIdx = messageIndex[msgId], msgIdx < messages.count,
@@ -166,7 +165,6 @@ extension CollectionViewMessageListV3.Coordinator {
                     .transaction { $0.disablesAnimations = true }
                     .environment(\.toolCapsuleCap, previewTuck.capsuleCap)
                 }
-                cell.applyContentConfiguration(config)
 
             case .assistantFooter(let msgId):
                 guard let msgIdx = messageIndex[msgId], msgIdx < messages.count else { return }

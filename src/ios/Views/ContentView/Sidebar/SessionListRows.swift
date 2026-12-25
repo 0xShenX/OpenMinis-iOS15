@@ -270,7 +270,7 @@ struct SessionRowFill: View {
 
     var body: some View {
         if inFolder {
-            UnevenRoundedRectangle(
+            CompatUnevenRoundedRectangle(
                 topLeadingRadius: 0,
                 bottomLeadingRadius: isLastInFolder ? 16 : 0,
                 bottomTrailingRadius: isLastInFolder ? 16 : 0,

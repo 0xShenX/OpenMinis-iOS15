@@ -209,7 +209,7 @@ private struct FolderSurface: ViewModifier {
     /// column no longer raises it a step (FIX-261026-04), by user decision.
     private var fill: Color { folderCardFill }
 
-    private var shape: AnyShape {
+    private var shape: CompatAnyShape {
         switch kind {
         case .lone:
             return CompatAnyShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
@@ -361,7 +361,7 @@ struct FolderMemberRowDropTint: View {
     let isLast: Bool
 
     var body: some View {
-        UnevenRoundedRectangle(
+        CompatUnevenRoundedRectangle(
             topLeadingRadius: 0, bottomLeadingRadius: isLast ? 16 : 0,
             bottomTrailingRadius: isLast ? 16 : 0, topTrailingRadius: 0, style: .continuous)
             .fill(Color.accentColor.opacity(0.15))

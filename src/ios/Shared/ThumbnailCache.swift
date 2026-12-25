@@ -1,4 +1,5 @@
 import Foundation
+import AVFoundation
 import ImageIO
 
 /// Thread-safe thumbnail cache with async loading and downsampling.

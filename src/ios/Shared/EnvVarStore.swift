@@ -471,10 +471,12 @@ final class EnvVarStore: ObservableObject {
     // MARK: - Validation
 
     /// Valid env var name: starts with a letter, contains only letters, digits, and underscores.
-    static let keyRegex = /^[A-Za-z][A-Za-z0-9_]*$/
-
     static func isValidKey(_ key: String) -> Bool {
-        key.wholeMatch(of: keyRegex) != nil
+        func letter(_ c: UInt8) -> Bool {
+            (65...90).contains(c) || (97...122).contains(c)
+        }
+        guard let first = key.utf8.first, letter(first) else { return false }
+        return key.utf8.dropFirst().allSatisfy { letter($0) || (48...57).contains($0) || $0 == 95 }
     }
 
     // MARK: - Value Sanitization

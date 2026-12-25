@@ -280,9 +280,6 @@ struct LogDetailView: View {
                 if let shareCopy { MinisURLShareButton(item: shareCopy) } else { ProgressView() }
             }
         }
-        .sheet(isPresented: $showShare) {
-            MinisShareSheet(url: url)
-        }
         .task {
             let fileURL = url
             let loaded = await Task.detached(priority: .userInitiated) {

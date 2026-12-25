@@ -172,6 +172,7 @@ extension BrowserUseManager {
     /// Lockdown Mode's one-time notice. Headless: not shown, and WebKit asks
     /// again for the next web view, so the user still sees it once in a
     /// visible one. Visible: WebKit's default notice.
+    @available(iOS 16.0, *)
     func webView(_ webView: WKWebView,
                  showLockdownModeFirstUseMessage message: String,
                  completionHandler: @escaping @MainActor @Sendable (WKDialogResult) -> Void) {

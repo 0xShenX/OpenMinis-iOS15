@@ -188,7 +188,11 @@ extension ContentView {
             guard drawer.wrappedValue else { return }
             sidebarLog.info("[drawer] \(reason), closing the list drawer")
             withAnimation(.easeOut(duration: 0.3)) {
-                columnVisibilityBinding(stored).wrappedValue = .detailOnly
+                if #available(iOS 16.0, *) {
+                    columnVisibilityBinding(stored).wrappedValue = .detailOnly
+                } else {
+                    stored.wrappedValue = "detailOnly"
+                }
             }
         }
     }
@@ -526,7 +530,7 @@ extension ContentView {
         .background(UnreadListProbe().allowsHitTesting(false))
         // [UI-261025-04] The width the user dragged the boundary to (stored),
         // or the drag's live width; was min 340 / ideal 380 / max 500.
-        .navigationSplitViewColumnWidth(SidebarResizeHandle.clamp(sidebarDragWidth ?? CGFloat(sidebarColumnWidth)))
+        .compatNavigationSplitViewColumnWidth(SidebarResizeHandle.clamp(sidebarDragWidth ?? CGFloat(sidebarColumnWidth)))
         // [UI-261025-04] The boundary line and its resize grip.
         // [UI-261025-09] Only while the columns are side by side - not over
         // the list as a drawer over the dimmed detail.

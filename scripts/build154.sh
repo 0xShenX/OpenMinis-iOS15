@@ -19,6 +19,9 @@ if [[ "${RESTORED:-}" != true || ! -f deps/resources/alpine-rootfs.zip ]]; then
     bash "deps/$script.sh"
   done
 fi
+if [[ "${1:-}" == "--dependencies-only" ]]; then
+  exit 0
+fi
 mkdir -p build154
 out="$(pwd)/build154"
 xcodebuild -project src/ios/Minis.xcodeproj -scheme Minis -configuration Release \

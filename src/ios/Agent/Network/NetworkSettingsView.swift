@@ -557,7 +557,7 @@ private struct AddProviderRoutesView: View {
                             if selected.contains(instance.id) {
                                 Image(systemName: "checkmark")
                                     .foregroundStyle(Color.accentColor)
-                                    .fontWeight(.semibold)
+                                    .compatFontWeight(.semibold)
                             }
                         }
                         .contentShape(Rectangle())

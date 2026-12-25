@@ -437,6 +437,7 @@ final class NetTrailSessionDelegate: NSObject, URLSessionDataDelegate {
         return super.forwardingTarget(for: aSelector)
     }
 
+    @available(iOS 16.0, *)
     func urlSession(_ session: URLSession, didCreateTask task: URLSessionTask) {
         NetTrail.taskCreated(task)
         (inner as? URLSessionTaskDelegate)?.urlSession?(session, didCreateTask: task)

@@ -10,10 +10,10 @@ jobs:
     runs-on: xcode-27
     timeout-minutes: 110
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           persist-credentials: false
-      - uses: actions/setup-go@v5
+      - uses: actions/setup-go@v6
         with:
           go-version: '1.26.x'
           cache-dependency-path: deps/rclone-mobile/go.sum
@@ -22,7 +22,7 @@ jobs:
           xcodebuild -version
           brew install llvm lld libarchive pkg-config meson ninja
           xcodebuild -downloadComponent MetalToolchain || true
-      - uses: actions/cache@v4
+      - uses: actions/cache/restore@v4
         id: native
         with:
           path: |
@@ -33,9 +33,25 @@ jobs:
             deps/include
             vendor/RealTimeCutVADLibrary/Frameworks
           key: minis154-arm64-v1-${{ hashFiles('deps/build*.sh','scripts/build154.sh','deps/rclone-mobile/**','.gitmodules') }}
-      - name: Build arm64 and sign for local installation
+      - name: Prepare native dependencies
         env:
           RESTORED: ${{ steps.native.outputs.cache-hit }}
+        run: bash scripts/build154.sh --dependencies-only
+      - name: Save native dependencies before Xcode compilation
+        if: steps.native.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          key: ${{ steps.native.outputs.cache-primary-key }}
+          path: |
+            deps/lame-build
+            deps/frameworks
+            deps/libs
+            deps/resources
+            deps/include
+            vendor/RealTimeCutVADLibrary/Frameworks
+      - name: Compile Minis and verify the signed IPA
+        env:
+          RESTORED: 'true'
         run: bash scripts/build154.sh
       - uses: actions/upload-artifact@v4
         with:

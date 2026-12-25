@@ -44,7 +44,7 @@ struct EditGroupSheet: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Save", action: onSave)
-                        .fontWeight(.semibold)
+                        .compatFontWeight(.semibold)
                         .disabled(trimmedName.isEmpty)
                 }
             }

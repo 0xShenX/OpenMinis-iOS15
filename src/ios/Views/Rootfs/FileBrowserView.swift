@@ -870,7 +870,6 @@ struct FileItemRow<Actions: View>: View {
                     Menu { actions() } label: {
                         roundButtonLabel("ellipsis")
                     }
-                    .menuStyle(.button)
                     .buttonStyle(.borderless)
                     .accessibilityLabel(AppLocalized("More"))
 
@@ -2093,7 +2092,6 @@ struct PathBreadcrumbBar: View {
                 .frame(minWidth: Self.minHitSize, minHeight: Self.minHitSize)
                 .contentShape(Rectangle())
         }
-        .menuStyle(.button)
         .buttonStyle(.plain)
         .accessibilityLabel(AppLocalized("More"))
     }

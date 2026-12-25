@@ -256,6 +256,14 @@ extension View {
     }
 
     /// iOS 16+ retains custom split-column width; the legacy NavigationView
+    @ViewBuilder
+    func compatNavigationSplitViewColumnWidth(_ width: CGFloat) -> some View {
+        if #available(iOS 16.0, *) {
+            navigationSplitViewColumnWidth(width)
+        } else {
+            self
+        }
+    }
     /// uses system layout constraints.
     @ViewBuilder
     func compatNavigationSplitViewColumnWidth(min: CGFloat, ideal: CGFloat, max: CGFloat) -> some View {
