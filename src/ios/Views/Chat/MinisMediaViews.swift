@@ -1395,8 +1395,8 @@ struct MinisHTMLPreviewView: View {
                             .contentShape(Rectangle())
                             .onTapGesture { showFullPath.toggle() }
                     }
-                    if FloatingWindowStore.shared.canFloatInActiveChat {
-                        ToolbarItem(placement: .primaryAction) {
+                    ToolbarItem(placement: .primaryAction) {
+                        if FloatingWindowStore.shared.canFloatInActiveChat {
                             Button { floatPage() } label: {
                                 Image(systemName: "pip.enter")
                             }
