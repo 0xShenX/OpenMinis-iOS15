@@ -23,14 +23,14 @@ struct EditGroupSheet: View {
     private var trimmedName: String { name.trimmingCharacters(in: .whitespacesAndNewlines) }
 
     var body: some View {
-        NavigationStack {
+        CompatNavigationStack {
             Form {
                 Section {
                     TextField("Group Name", text: $name)
                     // The one-sentence auto-grouping context — hidden in the
                     // list, surfaced for editing exactly here.
-                    TextField("Description (optional)", text: $desc, axis: .vertical)
-                        .lineLimit(1...2)
+                    TextField("Description (optional)", text: $desc)
+                        .compatLineLimit(1...2)
                         .onChange(of: desc) { v in
                             if v.count > 100 { desc = String(v.prefix(100)) }
                         }
@@ -120,7 +120,7 @@ struct FolderAlertsModifier: ViewModifier {
                         }
                         folderToRename = nil
                     })
-                .presentationDetents([.medium, .large])
+                .compatPresentationDetents([.medium, .large])
             }
             // [T-folder-duplicate-name] Follow-up for a blocked rename. A plain
             // `.alert` cannot host a picker, so the choice is spelled out: go
@@ -168,5 +168,38 @@ struct FolderAlertsModifier: ViewModifier {
                 // wording is what keeps them apart.
                 Text("\(memberCount(folder.id)) sessions will move back to the main list. No session will be deleted.")
             }
+    }
+
+    /// Kept out of `body` so the type checker sees the generic
+    /// `compatTextInputAlert` call in its own small expression.
+    private func renameDialog(_ content: Content) -> some View {
+        content.compatTextInputAlert(
+            Text("Rename Group"),
+            isPresented: Binding(
+                get: { folderToRename != nil },
+                set: { if !$0 { folderToRename = nil } }
+            ),
+            confirmLabel: Text("Rename"),
+            onConfirm: confirmRename,
+            onCancel: { folderToRename = nil }
+        ) {
+            TextField("Group Name", text: $renameFolderText)
+            TextField("Description (optional)", text: $renameFolderDesc)
+        } message: { EmptyView() }
+    }
+
+    private func confirmRename() {
+        let name = renameFolderText.trimmingCharacters(in: .whitespacesAndNewlines)
+        if let folder = folderToRename, !name.isEmpty {
+            // [T-folder-duplicate-name] Renaming onto an existing name would
+            // leave two groups the picker cannot tell apart. Stop and offer
+            // the merge instead of writing.
+            if let clash = duplicate(of: name, excluding: folder.id) {
+                renameCollision = (source: folder, target: clash)
+            } else {
+                onRename(folder, name, renameFolderDesc)
+            }
+        }
+        folderToRename = nil
     }
 }

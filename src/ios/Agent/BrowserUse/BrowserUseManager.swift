@@ -219,7 +219,7 @@ final class BrowserUseManager: NSObject, ObservableObject {
         config.allowsPictureInPictureMediaPlayback = false
         config.mediaTypesRequiringUserActionForPlayback = .all
         config.allowsInlineMediaPlayback = true
-        config.preferences.isElementFullscreenEnabled = false
+        if #available(iOS 16.0, *) { config.preferences.isElementFullscreenEnabled = false }
         config.userContentController.addUserScript(headlessMediaScript())
         // [FIX-261109-08] The script's "denied while headless" reports.
         config.userContentController.add(HeadlessPermissionReporter.shared,

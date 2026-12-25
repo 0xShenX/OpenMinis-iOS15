@@ -75,7 +75,7 @@ extension AIChatView {
     }
 
     /// [T-ipad-inputbar-height-zero] Bounds of the window hosting the chat, in
-    /// the same GLOBAL space `onGeometryChange(.global)` reports.
+    /// the same GLOBAL space `compatOnGeometryChange(.global)` reports.
     ///
     /// `UIScreen.main.bounds` is NOT a valid stand-in: under Mac Catalyst and in
     /// iPad multitasking the app's window is a sub-rect of the screen, and the
@@ -185,7 +185,7 @@ extension AIChatView {
                 // reserves the top/bottom share.
                 .padding(Self.popupRowInset)
             }
-            .scrollIndicators(.visible)
+            .compatVisibleScrollIndicators()
             .frame(height: Self.slashPickerFixedHeight)
         }
     }
@@ -256,7 +256,7 @@ extension AIChatView {
                         // [T-slash-picker-fixed-height] Match slash popup:
                         // exactly 4 rows tall, scrolls on overflow with the
                         // visible indicator above.
-                        .scrollIndicators(.visible)
+                        .compatVisibleScrollIndicators()
                         .frame(height: Self.slashPickerFixedHeight)
                         .onChange(of: vm.mentionSelectedIndex) { newIndex in
                             guard newIndex >= 0, newIndex < rows.count else { return }
@@ -362,7 +362,7 @@ extension AIChatView {
 
         var body: some View {
             HStack(spacing: 10) {
-                Image(systemName: iconName)
+                Image(systemName: CompatSystemSymbol.name(iconName))
                     .font(.system(size: 14, weight: .medium))
                     .foregroundStyle(isSelected ? Color.white : ChatColors.secondaryText)
                     .frame(width: 20)
@@ -484,7 +484,7 @@ extension AIChatView {
                                 .resizable()
                                 .frame(width: 16, height: 16)
                         } else {
-                            Image(systemName: cmd.icon)
+                            Image(systemName: CompatSystemSymbol.name(cmd.icon))
                                 .font(.system(size: 15, weight: .medium))
                                 .symbolRenderingMode(.hierarchical)
                         }

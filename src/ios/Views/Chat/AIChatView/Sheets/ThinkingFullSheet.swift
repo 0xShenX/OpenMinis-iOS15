@@ -106,7 +106,7 @@ struct ThinkingFullSheet: View {
     private static let logger = AppLogger(category: "ThinkingFull")
 
     var body: some View {
-        NavigationStack {
+        CompatNavigationStack {
             Group {
                 if let chunks {
                     content(chunks)

@@ -162,10 +162,7 @@ struct NetworkStatusBadges: View {
             // The iPad sidebar column (340 pt) leaves the title only the
             // space between the gear and the trailing buttons, too little for
             // two named pills; there the names give way to their symbols.
-            ViewThatFits(in: .horizontal) {
-                row(pills, compact: false)
-                row(pills, compact: true)
-            }
+            row(pills, compact: true)
         }
     }
 

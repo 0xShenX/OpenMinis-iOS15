@@ -1,4 +1,3 @@
-import Charts
 import SwiftUI
 
 // [T-usage-step2] The usage page, built on the shared aggregation layer
@@ -210,7 +209,7 @@ struct UsageStatsView: View {
             // Cache hit rate over cache-reporting rows only; hidden below a 5%
             // basis (design §2.3), and "—" when no row reports a cache.
             let rate = (t.cacheBasis ?? 0) >= 0.05 ? t.hitRate : nil
-            LabeledContent {
+            CompatLabeledContent {
                 VStack(alignment: .trailing, spacing: 2) {
                     Text(rate.map(UsageFormat.percent) ?? "—").monospacedDigit()
                     if rate != nil, let basis = t.cacheBasis, basis < 0.995 {
@@ -266,14 +265,7 @@ struct UsageStatsView: View {
 
     @ViewBuilder
     private func trendSection(_ r: UsageReport) -> some View {
-        let unit: Calendar.Component = {
-            switch r.granularity {
-            case "hour": return .hour
-            case "week": return .weekOfYear
-            case "month": return .month
-            default: return .day
-            }
-        }()
+
         let selected = selectedBucket.flatMap { s in r.series.first { $0.start == s } }
         let peak = r.series.max { $0.total < $1.total }
         Section {
@@ -288,29 +280,24 @@ struct UsageStatsView: View {
                 .font(.caption.weight(.semibold))
                 .monospacedDigit()
 
-                Chart(r.series, id: \.start) { b in
-                    BarMark(x: .value("Time", b.start, unit: unit),
-                            y: .value("Tokens", b.total))
-                        .foregroundStyle(b.start == selectedBucket ? Color.accentColor : Color.accentColor.opacity(0.55))
-                }
-                .chartYAxis {
-                    AxisMarks(position: .leading, values: .automatic(desiredCount: 3)) { value in
-                        AxisGridLine()
-                        AxisValueLabel {
-                            if let v = value.as(Int64.self) { Text(UsageFormat.tokens(v)) }
+                GeometryReader { bounds in
+                    let count = max(1, r.series.count)
+                    let step = bounds.size.width / CGFloat(count)
+                    let highest = max(1, peak?.total ?? 0)
+                    HStack(alignment: .bottom, spacing: 0) {
+                        ForEach(r.series, id: \.start) { bucket in
+                            let height = bounds.size.height * CGFloat(bucket.total) / CGFloat(highest)
+                            Button {
+                                selectedBucket = selectedBucket == bucket.start ? nil : bucket.start
+                            } label: {
+                                Rectangle()
+                                    .fill(Color.accentColor.opacity(selectedBucket == bucket.start ? 1 : 0.55))
+                                    .frame(width: max(0.5, step * 0.8), height: max(1, height))
+                                    .frame(width: step, height: bounds.size.height, alignment: .bottom)
+                                    .contentShape(Rectangle())
+                            }
+                            .buttonStyle(.plain)
                         }
-                    }
-                }
-                .chartOverlay { proxy in
-                    GeometryReader { geo in
-                        Rectangle().fill(.clear).contentShape(Rectangle())
-                            .gesture(SpatialTapGesture().onEnded { tap in
-                                let x = tap.location.x - geo[proxy.plotAreaFrame].origin.x
-                                guard let date: Date = proxy.value(atX: x) else { return }
-                                // The bucket holding the tapped date; tap it again to clear.
-                                let hit = r.series.last { $0.start <= date }?.start
-                                selectedBucket = hit == selectedBucket ? nil : hit
-                            })
                     }
                 }
                 .frame(height: 180)
@@ -383,10 +370,10 @@ struct UsageStatsView: View {
         } else {
             DisclosureGroup {
                 if let rate = g.hitRate {
-                    LabeledContent("Cache Hit Rate", value: UsageFormat.percent(rate))
+                    CompatLabeledContent("Cache Hit Rate", value: UsageFormat.percent(rate))
                 }
                 ForEach(g.children, id: \.key) { c in
-                    LabeledContent(childLabel(c), value: UsageFormat.tokens(c.total))
+                    CompatLabeledContent(childLabel(c), value: UsageFormat.tokens(c.total))
                 }
                 if rawIds.count > 1 || (rawIds.count == 1 && rawIds[0] != g.label) {
                     VStack(alignment: .leading, spacing: 2) {

@@ -89,7 +89,7 @@ struct SessionSkillsView: View {
         // Reference the version counter so SwiftUI refreshes on override changes.
         let _ = store.sessionOverrideVersion
 
-        NavigationStack {
+        CompatNavigationStack {
             List {
                 if store.skills.isEmpty {
                     Section {
@@ -184,7 +184,7 @@ private struct SessionSkillDetailView: View {
                                 Text(relativePath)
                                     .font(.system(.subheadline, design: .monospaced))
                             } icon: {
-                                Image(systemName: iconName(for: relativePath))
+                                Image(systemName: CompatSystemSymbol.name(iconName(for: relativePath)))
                                     .foregroundStyle(.secondary)
                             }
                         }

@@ -657,6 +657,16 @@
 		FDD896F80E0A14A7B60B12EF /* VoiceLog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28E23EA0E199D6D50EBC76F2 /* VoiceLog.swift */; };
 		FE115F74BE2709CEB6B7837F /* UserAskCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 791847408A92CF0D2161F33A /* UserAskCardView.swift */; };
 		LOC00001 /* AppLocalization.swift in Sources */ = {isa = PBXBuildFile; fileRef = LOC00002 /* AppLocalization.swift */; };
+		80ABAA15DD6D70D7410D7BC1 /* SwiftUICompatibility.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1BF3FADCF54FDE4470CD8C9F /* SwiftUICompatibility.swift */; };
+		6F2A49230AC4D468AD915244 /* LegacyStringDrop.swift in Sources */ = {isa = PBXBuildFile; fileRef = D03C8524104B438CBAD814BB /* LegacyStringDrop.swift */; };
+		E4235638C510B17BBD3C43F3 /* LegacyHostingContent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18CBEB106FD1526DF6EE708B /* LegacyHostingContent.swift */; };
+		CAFB6F8C357E39303645F2E2 /* LegacyFlowLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5881B5AF77EE60133E5E7246 /* LegacyFlowLayout.swift */; };
+		A116ADB4206F7DCAC6BFE7D3 /* InputPromptLifecycle.swift in Sources */ = {isa = PBXBuildFile; fileRef = D945E1E7ED636701DEE565A3 /* InputPromptLifecycle.swift */; };
+		2A3A4FBA9DBD6FB29282A4B1 /* CompatTextInputAlert.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3D1631961E8493DF52F720C /* CompatTextInputAlert.swift */; };
+		CCE443C2DA8C1AD29EA7162D /* CompatSystemSymbol.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACFEFBC4623B8A076B5E977F /* CompatSystemSymbol.swift */; };
+		940174DC0DB7E35E7F8FEAC0 /* CompatPhotoPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = DBE2B591E4914503206F70C6 /* CompatPhotoPicker.swift */; };
+		36FBCB3BFD9F9A1E6DAE372E /* CompatNavigationPath.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB003AD16E50C92F3434E1E8 /* CompatNavigationPath.swift */; };
+		C51121AE3E5473CB9F98CC0D /* CompatGeometry.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0745049DDA4569F8F624CDFB /* CompatGeometry.swift */; };
 		RCL000010 /* Rclone.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = RCL000020 /* Rclone.xcframework */; };
 		RCL000110 /* RcloneBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = RCL000210 /* RcloneBridge.swift */; };
 		RCL000111 /* RcloneRemoteStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = RCL000211 /* RcloneRemoteStore.swift */; };
@@ -745,8 +755,6 @@
 			dstSubfolderSpec = 13;
 			files = (
 				E5E000009 /* MinisShare.appex in Embed Foundation Extensions */,
-				E5H000009 /* AgentWidgetExtension.appex in Embed Foundation Extensions */,
-				E5FP00009 /* MinisFileProvider.appex in Embed Foundation Extensions */,
 			);
 			name = "Embed Foundation Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -1537,6 +1545,16 @@
 		F1W0E100 /* WebLoadError.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebLoadError.swift; sourceTree = "<group>"; };
 		F2941B643B8A2F048A2B154E /* VoiceProviderFactory.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = VoiceProviderFactory.swift; sourceTree = "<group>"; };
 		LOC00002 /* AppLocalization.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLocalization.swift; sourceTree = "<group>"; };
+		1BF3FADCF54FDE4470CD8C9F /* SwiftUICompatibility.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SwiftUICompatibility.swift; sourceTree = "<group>"; };
+		D03C8524104B438CBAD814BB /* LegacyStringDrop.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LegacyStringDrop.swift; sourceTree = "<group>"; };
+		18CBEB106FD1526DF6EE708B /* LegacyHostingContent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LegacyHostingContent.swift; sourceTree = "<group>"; };
+		5881B5AF77EE60133E5E7246 /* LegacyFlowLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LegacyFlowLayout.swift; sourceTree = "<group>"; };
+		D945E1E7ED636701DEE565A3 /* InputPromptLifecycle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InputPromptLifecycle.swift; sourceTree = "<group>"; };
+		D3D1631961E8493DF52F720C /* CompatTextInputAlert.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompatTextInputAlert.swift; sourceTree = "<group>"; };
+		ACFEFBC4623B8A076B5E977F /* CompatSystemSymbol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompatSystemSymbol.swift; sourceTree = "<group>"; };
+		DBE2B591E4914503206F70C6 /* CompatPhotoPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompatPhotoPicker.swift; sourceTree = "<group>"; };
+		DB003AD16E50C92F3434E1E8 /* CompatNavigationPath.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompatNavigationPath.swift; sourceTree = "<group>"; };
+		0745049DDA4569F8F624CDFB /* CompatGeometry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompatGeometry.swift; sourceTree = "<group>"; };
 		RCL000020 /* Rclone.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = Rclone.xcframework; path = ../../deps/frameworks/Rclone.xcframework; sourceTree = "<group>"; };
 		RCL000210 /* RcloneBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = RcloneBridge.swift; path = Remote/RcloneBridge.swift; sourceTree = "<group>"; };
 		RCL000211 /* RcloneRemoteStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = RcloneRemoteStore.swift; path = Remote/RcloneRemoteStore.swift; sourceTree = "<group>"; };
@@ -2163,6 +2181,16 @@
 				E5LRD0002 /* LogRedaction.swift */,
 				4D7227A3A4F8E20ED979981C /* NotificationCategoryCenter.swift */,
 				LOC00002 /* AppLocalization.swift */,
+				1BF3FADCF54FDE4470CD8C9F /* SwiftUICompatibility.swift */,
+				D03C8524104B438CBAD814BB /* LegacyStringDrop.swift */,
+				18CBEB106FD1526DF6EE708B /* LegacyHostingContent.swift */,
+				5881B5AF77EE60133E5E7246 /* LegacyFlowLayout.swift */,
+				D945E1E7ED636701DEE565A3 /* InputPromptLifecycle.swift */,
+				D3D1631961E8493DF52F720C /* CompatTextInputAlert.swift */,
+				ACFEFBC4623B8A076B5E977F /* CompatSystemSymbol.swift */,
+				DBE2B591E4914503206F70C6 /* CompatPhotoPicker.swift */,
+				DB003AD16E50C92F3434E1E8 /* CompatNavigationPath.swift */,
+				0745049DDA4569F8F624CDFB /* CompatGeometry.swift */,
 				E5Q000011 /* BPETokenizer.swift */,
 				E5MDS0013 /* MarkdownStripper.swift */,
 				E5Q000012 /* cl100k_base.tiktoken */,
@@ -2939,8 +2967,6 @@
 			);
 			dependencies = (
 				E5E000080 /* PBXTargetDependency */,
-				E5H000080 /* PBXTargetDependency */,
-				E5FP00080 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				4D4143000000000000000015 /* Platform */,
@@ -3096,7 +3122,7 @@
 				E52000020 /* XCRemoteSwiftPackageReference "SwiftAnthropic" */,
 				E5M000020 /* XCRemoteSwiftPackageReference "swift-cmark" */,
 				E5X000020 /* XCRemoteSwiftPackageReference "SwiftMath" */,
-				B318C2F47DB3F301A17E49BE /* XCRemoteSwiftPackageReference "RealTimeCutVADLibrary" */,
+				B318C2F47DB3F301A17E49BE /* XCLocalSwiftPackageReference "RealTimeCutVADLibrary" */,
 			);
 			productRefGroup = E51000032 /* Products */;
 			projectDirPath = "";
@@ -3721,6 +3747,16 @@
 				E5LRD0001 /* LogRedaction.swift in Sources */,
 				9214E78B060BCD8BA7E118D4 /* NotificationCategoryCenter.swift in Sources */,
 				LOC00001 /* AppLocalization.swift in Sources */,
+				80ABAA15DD6D70D7410D7BC1 /* SwiftUICompatibility.swift in Sources */,
+				6F2A49230AC4D468AD915244 /* LegacyStringDrop.swift in Sources */,
+				E4235638C510B17BBD3C43F3 /* LegacyHostingContent.swift in Sources */,
+				CAFB6F8C357E39303645F2E2 /* LegacyFlowLayout.swift in Sources */,
+				A116ADB4206F7DCAC6BFE7D3 /* InputPromptLifecycle.swift in Sources */,
+				2A3A4FBA9DBD6FB29282A4B1 /* CompatTextInputAlert.swift in Sources */,
+				CCE443C2DA8C1AD29EA7162D /* CompatSystemSymbol.swift in Sources */,
+				940174DC0DB7E35E7F8FEAC0 /* CompatPhotoPicker.swift in Sources */,
+				36FBCB3BFD9F9A1E6DAE372E /* CompatNavigationPath.swift in Sources */,
+				C51121AE3E5473CB9F98CC0D /* CompatGeometry.swift in Sources */,
 				F1S00012 /* ChatSessionIdEnvironment.swift in Sources */,
 				E5Q000004 /* FontSettings.swift in Sources */,
 				E5R000001 /* ICloudBackupManager.swift in Sources */,
@@ -4019,7 +4055,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.4;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
@@ -4060,7 +4096,7 @@
 				INFOPLIST_FILE = FileProvider/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "Minis Files";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
-				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.4;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -4109,7 +4145,7 @@
 				INFOPLIST_KEY_UILaunchStoryboardName = "Launch Screen";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.4;
 				ISH_LIBS_DIR = "$(SRCROOT)/../../deps/libs";
 				"ISH_LIBS_DIR[sdk=iphonesimulator*]" = "$(SRCROOT)/../../deps/libs/iphonesimulator";
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -4146,7 +4182,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.4;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -4178,7 +4214,7 @@
 					"$(SRCROOT)/../../deps/frameworks/Rclone.xcframework/ios-arm64/Headers",
 					"$(BUILD_DIR)/../../SourcePackages/checkouts/swift-cmark/src/include",
 					"$(BUILD_DIR)/../../SourcePackages/checkouts/swift-cmark/extensions/include",
-					"$(BUILD_DIR)/../../SourcePackages/checkouts/RealTimeCutVADLibrary/RealTimeCutVADLibrary/src/include",
+					"$(SRCROOT)/../../vendor/RealTimeCutVADLibrary/RealTimeCutVADLibrary/src/include",
 				);
 				IPHONEOS_DEPLOYMENT_TARGET = 26.2;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -4243,7 +4279,7 @@
 				INFOPLIST_FILE = ShareExtension/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "Share to Minis";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
-				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.4;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -4324,7 +4360,7 @@
 					"$(SRCROOT)/../../deps/frameworks/Rclone.xcframework/ios-arm64/Headers",
 					"$(BUILD_DIR)/../../SourcePackages/checkouts/swift-cmark/src/include",
 					"$(BUILD_DIR)/../../SourcePackages/checkouts/swift-cmark/extensions/include",
-					"$(BUILD_DIR)/../../SourcePackages/checkouts/RealTimeCutVADLibrary/RealTimeCutVADLibrary/src/include",
+					"$(SRCROOT)/../../vendor/RealTimeCutVADLibrary/RealTimeCutVADLibrary/src/include",
 				);
 				IPHONEOS_DEPLOYMENT_TARGET = 26.2;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -4368,7 +4404,7 @@
 					"$(SRCROOT)/../../deps/frameworks/Rclone.xcframework/ios-arm64/Headers",
 					"$(BUILD_DIR)/../../SourcePackages/checkouts/swift-cmark/src/include",
 					"$(BUILD_DIR)/../../SourcePackages/checkouts/swift-cmark/extensions/include",
-					"$(BUILD_DIR)/../../SourcePackages/checkouts/RealTimeCutVADLibrary/RealTimeCutVADLibrary/src/include",
+					"$(SRCROOT)/../../vendor/RealTimeCutVADLibrary/RealTimeCutVADLibrary/src/include",
 				);
 				IPHONEOS_DEPLOYMENT_TARGET = 26.2;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -4450,7 +4486,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.4;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
@@ -4513,7 +4549,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.4;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
@@ -4556,7 +4592,7 @@
 				INFOPLIST_KEY_UILaunchStoryboardName = "Launch Screen";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.4;
 				ISH_LIBS_DIR = "$(SRCROOT)/../../deps/libs";
 				"ISH_LIBS_DIR[sdk=iphonesimulator*]" = "$(SRCROOT)/../../deps/libs/iphonesimulator";
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -4615,7 +4651,7 @@
 				INFOPLIST_KEY_UILaunchStoryboardName = "Launch Screen";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.4;
 				ISH_LIBS_DIR = "$(SRCROOT)/../../deps/libs";
 				"ISH_LIBS_DIR[sdk=iphonesimulator*]" = "$(SRCROOT)/../../deps/libs/iphonesimulator";
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -4653,7 +4689,7 @@
 				INFOPLIST_FILE = ShareExtension/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "Share to Minis";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
-				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.4;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -4680,7 +4716,7 @@
 				INFOPLIST_FILE = ShareExtension/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "Share to Minis";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
-				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.4;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -4707,7 +4743,7 @@
 				INFOPLIST_FILE = FileProvider/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "Minis Files";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
-				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.4;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -4734,7 +4770,7 @@
 				INFOPLIST_FILE = FileProvider/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "Minis Files";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
-				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.4;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -4814,7 +4850,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.4;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -4839,7 +4875,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.4;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -4940,13 +4976,9 @@
 /* End XCConfigurationList section */
 
 /* Begin XCRemoteSwiftPackageReference section */
-		B318C2F47DB3F301A17E49BE /* XCRemoteSwiftPackageReference "RealTimeCutVADLibrary" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/helloooideeeeea/RealTimeCutVADLibrary.git";
-			requirement = {
-				kind = upToNextMajorVersion;
-				minimumVersion = 1.0.0;
-			};
+		B318C2F47DB3F301A17E49BE /* XCLocalSwiftPackageReference "RealTimeCutVADLibrary" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = "../../vendor/RealTimeCutVADLibrary";
 		};
 		E52000020 /* XCRemoteSwiftPackageReference "SwiftAnthropic" */ = {
 			isa = XCRemoteSwiftPackageReference;
@@ -4977,7 +5009,7 @@
 /* Begin XCSwiftPackageProductDependency section */
 		C42120806C66A2C804F89620 /* RealTimeCutVADLibrary */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = B318C2F47DB3F301A17E49BE /* XCRemoteSwiftPackageReference "RealTimeCutVADLibrary" */;
+			package = B318C2F47DB3F301A17E49BE /* XCLocalSwiftPackageReference "RealTimeCutVADLibrary" */;
 			productName = RealTimeCutVADLibrary;
 		};
 		E52000021 /* SwiftAnthropic */ = {

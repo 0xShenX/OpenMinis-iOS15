@@ -85,7 +85,7 @@ extension ContentView {
         // session-switch / tap lag is a separate issue (ChatSession Array `==`
         // in SwiftUI's transaction flush; an A/B test confirmed the font
         // injection is not its cause), so per-column injection is safe here.
-        NavigationSplitView(columnVisibility: Self.columnVisibilityBinding($storedColumnVisibility)) {
+        CompatSplitNavigationView {
             sessionList(useNavigationLinks: false)
                 .appFontScale()
         } detail: {
@@ -105,6 +105,7 @@ extension ContentView {
     /// window out in the background (snapshots) is not remembered. Static,
     /// capturing only the storage binding (the stale ContentView copy crash
     /// family).
+    @available(iOS 16.0, *)
     static func columnVisibilityBinding(_ stored: Binding<String>) -> Binding<NavigationSplitViewVisibility> {
         Binding(
             get: {
@@ -127,9 +128,9 @@ extension ContentView {
     // MARK: - Stack Layout (iPhone / narrow window)
 
     var stackLayout: some View {
-        NavigationStack(path: $navigationPath) {
+        CompatPathNavigationStack(path: $navigationPath) {
             sessionList(useNavigationLinks: true)
-                .navigationDestination(for: String.self) { id in
+        } destination: { id in
                     // `.id(id)` mirrors detailView (iPad): navigationDestination
                     // views are identified by stack depth, not path value, so
                     // replacing the top element in place (menu "New Chat" swaps
@@ -175,7 +176,6 @@ extension ContentView {
                             }
                     }
                 }
-        }
     }
 
     // MARK: - Detail View

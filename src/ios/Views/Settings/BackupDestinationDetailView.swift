@@ -70,12 +70,12 @@ struct BackupDestinationDetailView: View {
         // down with it — the sheet opened and then closed itself. Only
         // reproducible on FIRST entry, because that is when the load is still
         // in flight; afterwards the state had already settled.
-        .alert("Rename Destination", isPresented: $showRename) {
+        .compatTextInputAlert(Text("Rename Destination"), isPresented: $showRename,
+                              confirmLabel: Text("Save"),
+                              onConfirm: { if let r = activeRemote { rename(r) } }) {
             TextField("Name", text: $draftName)
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
-            Button("Cancel", role: .cancel) {}
-            Button("Save") { if let r = activeRemote { rename(r) } }
         } message: {
             Text("Letters, numbers, - and _ only.")
         }
@@ -158,7 +158,6 @@ struct BackupDestinationDetailView: View {
         isDeleting = true
         defer { isDeleting = false }
         do {
-            // [T-restore-list-sync-race] Awaited: see ServerPackageListView.reload().
             await RcloneRemoteStore.syncToRcloneAndWait()
             try await Task.detached(priority: .utility) {
                 try RcloneTransfer.deletePackage(pkg, from: r)
@@ -229,7 +228,7 @@ struct BackupDestinationDetailView: View {
     private func remoteSections(_ r: RcloneRemoteStore.Remote) -> some View {
         let current = edited ?? r
         Section {
-            LabeledContent("Type",
+            CompatLabeledContent("Type",
                            value: RcloneBackendCatalog.backend(for: current.backend)?.title
                            ?? current.backend.uppercased())
             // Name and folder are the two things a user actually revises
@@ -242,7 +241,7 @@ struct BackupDestinationDetailView: View {
                 draftName = current.name
                 showRename = true
             } label: {
-                LabeledContent("Name") {
+                CompatLabeledContent("Name") {
                     HStack(spacing: 6) {
                         Text(current.name).foregroundStyle(.secondary)
                         Image(systemName: "chevron.right")
@@ -255,7 +254,7 @@ struct BackupDestinationDetailView: View {
             Button {
                 showFolderBrowser = true
             } label: {
-                LabeledContent("Backup folder") {
+                CompatLabeledContent("Backup folder") {
                     HStack(spacing: 6) {
                         Text(current.path.isEmpty ? "/" : "/\(current.path)")
                             .foregroundStyle(.secondary)
@@ -276,9 +275,9 @@ struct BackupDestinationDetailView: View {
             ForEach(current.params.sorted(by: { $0.key < $1.key })
                         .filter { isShownField($0.key, backend: current.backend) },
                     id: \.key) { k, v in
-                LabeledContent(fieldLabel(k, backend: current.backend), value: v)
+                CompatLabeledContent(fieldLabel(k, backend: current.backend), value: v)
             }
-            LabeledContent("Added", value: current.createdAt.formatted(date: .abbreviated,
+            CompatLabeledContent("Added", value: current.createdAt.formatted(date: .abbreviated,
                                                                        time: .shortened))
 
             // Address and credentials change in the real world — a NAS
@@ -443,11 +442,11 @@ struct BackupDestinationDetailView: View {
     @ViewBuilder
     private func folderSections(_ f: MountedFolderEntry) -> some View {
         Section {
-            LabeledContent("Source", value: f.sourceDisplayName)
-            LabeledContent("Can save backups",
+            CompatLabeledContent("Source", value: f.sourceDisplayName)
+            CompatLabeledContent("Can save backups",
                            value: f.effectiveWritable ? AppLocalized("Yes")
                                                       : AppLocalized("No"))
-            LabeledContent("Added", value: f.createdAt.formatted(date: .abbreviated,
+            CompatLabeledContent("Added", value: f.createdAt.formatted(date: .abbreviated,
                                                                  time: .shortened))
         } header: {
             Text("Configuration")
@@ -504,7 +503,6 @@ struct BackupDestinationDetailView: View {
         isTesting = true
         testResult = nil
         defer { isTesting = false }
-        // [T-restore-list-sync-race] Awaited: see ServerPackageListView.reload().
         await RcloneRemoteStore.syncToRcloneAndWait()
         do {
             _ = try await Task.detached(priority: .userInitiated) {
@@ -523,7 +521,6 @@ struct BackupDestinationDetailView: View {
     private func loadPackages(_ r: RcloneRemoteStore.Remote) async {
         isLoadingPackages = true
         defer { isLoadingPackages = false }
-        // [T-restore-list-sync-race] Awaited: see ServerPackageListView.reload().
         await RcloneRemoteStore.syncToRcloneAndWait()
         packages = (try? await Task.detached(priority: .utility) {
             try RcloneTransfer.listPackages(remote: r)
@@ -594,7 +591,7 @@ struct RcloneFolderBrowser: View {
     }
 
     var body: some View {
-        NavigationStack {
+        CompatNavigationStack {
             Form {
                 Section {
                     if !currentDir.isEmpty {
@@ -668,12 +665,13 @@ struct RcloneFolderBrowser: View {
                         .disabled(isListing)
                 }
             }
-            .alert("New Folder", isPresented: $showNewFolder) {
+            .compatTextInputAlert(Text("New Folder"), isPresented: $showNewFolder,
+                                  confirmLabel: Text("Create"),
+                                  onConfirm: { Task { await createFolder() } },
+                                  onCancel: { newFolderName = "" }) {
                 TextField("Folder name", text: $newFolderName)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
-                Button("Cancel", role: .cancel) { newFolderName = "" }
-                Button("Create") { Task { await createFolder() } }
             } message: {
                 Text("Created inside \(currentDir.isEmpty ? "/" : "/" + currentDir).")
             }
@@ -773,7 +771,7 @@ struct RcloneConnectionEditor: View {
     }
 
     var body: some View {
-        NavigationStack {
+        CompatNavigationStack {
             Form {
                 if let b = backend {
                     Section {

@@ -50,11 +50,11 @@ struct SettingsSheet: View {
     @AppStorage("appearanceMode") private var appearanceMode: Int = 0
     @Environment(\.dismiss) private var dismiss
     @ObservedObject private var deepLink = DeepLinkCoordinator.shared
-    @State private var navPath = NavigationPath()
+    @State private var navPath: [SettingsDestination] = []
     @State private var showFeedbackDialog = false
 
     var body: some View {
-        NavigationStack(path: $navPath) {
+        CompatPathNavigationStack(path: $navPath) {
             List {
                 Section {
                     NavigationLink {
@@ -293,16 +293,16 @@ struct SettingsSheet: View {
                 // Tailscale, and the Shell Container's DNS, which the Rootfs
                 // Management page also keeps.
                 Section("Network") {
-                    NavigationLink(value: SettingsDestination.network) {
+                    CompatValueNavigationLink(value: SettingsDestination.network, path: $navPath) {
                         settingsRow("Network Routing", symbol: "network", color: .indigo)
                     }
-                    NavigationLink(value: SettingsDestination.proxies) {
+                    CompatValueNavigationLink(value: SettingsDestination.proxies, path: $navPath) {
                         settingsRow("Proxies", symbol: "arrow.triangle.branch", color: .orange)
                     }
-                    NavigationLink(value: SettingsDestination.tailscale) {
+                    CompatValueNavigationLink(value: SettingsDestination.tailscale, path: $navPath) {
                         settingsRow("Tailscale", symbol: "point.3.connected.trianglepath.dotted", color: .blue)
                     }
-                    NavigationLink(value: SettingsDestination.containerDns) {
+                    CompatValueNavigationLink(value: SettingsDestination.containerDns, path: $navPath) {
                         settingsRow("Shell Container DNS", symbol: "server.rack", color: .teal)
                     }
                     // [FEAT-261019-10] minis-bonjour on/off (default on).
@@ -419,7 +419,38 @@ struct SettingsSheet: View {
                     Button("Done") { dismiss() }
                 }
             }
-            .navigationDestination(for: SettingsDestination.self) { dest in
+            .onAppear {
+                applyPendingDeepLink()
+                // Legacy flags — kept so older call sites keep working.
+                if deepLink.showEnvironmentVariables {
+                    navPath.append(SettingsDestination.environments)
+                    deepLink.showEnvironmentVariables = false
+                }
+                if deepLink.showPermissions {
+                    navPath.append(SettingsDestination.permissions)
+                    deepLink.showPermissions = false
+                }
+                // Restore the user's location after a language-change rebuild.
+                // AppearanceSettingsView's language picker writes this flag
+                // right before flipping `appLanguage`, knowing the root
+                // `.id(appLanguage)` will tear the whole tree down. ContentView
+                // re-opens the sheet on re-mount; here we push back to the
+                // destination so the user lands where they were, now rendered
+                // in the new language.
+                if let dest = UserDefaults.standard.string(forKey: "pendingSettingsReopen") {
+                    UserDefaults.standard.removeObject(forKey: "pendingSettingsReopen")
+                    switch dest {
+                    case "appearance":
+                        navPath.append(SettingsDestination.appearance)
+                    default:
+                        break
+                    }
+                }
+            }
+            .onChange(of: deepLink.pendingSettingsTarget) { _ in
+                applyPendingDeepLink()
+            }
+        } destination: { dest in
                 switch dest {
                 case .providers:
                     ProviderInstancesView()
@@ -480,38 +511,6 @@ struct SettingsSheet: View {
                 case .mcpServerDetail(let serverId):
                     MCPIntegrationsView(initialEditServerId: serverId)
                 }
-            }
-            .onAppear {
-                applyPendingDeepLink()
-                // Legacy flags — kept so older call sites keep working.
-                if deepLink.showEnvironmentVariables {
-                    navPath.append(SettingsDestination.environments)
-                    deepLink.showEnvironmentVariables = false
-                }
-                if deepLink.showPermissions {
-                    navPath.append(SettingsDestination.permissions)
-                    deepLink.showPermissions = false
-                }
-                // Restore the user's location after a language-change rebuild.
-                // AppearanceSettingsView's language picker writes this flag
-                // right before flipping `appLanguage`, knowing the root
-                // `.id(appLanguage)` will tear the whole tree down. ContentView
-                // re-opens the sheet on re-mount; here we push back to the
-                // destination so the user lands where they were, now rendered
-                // in the new language.
-                if let dest = UserDefaults.standard.string(forKey: "pendingSettingsReopen") {
-                    UserDefaults.standard.removeObject(forKey: "pendingSettingsReopen")
-                    switch dest {
-                    case "appearance":
-                        navPath.append(SettingsDestination.appearance)
-                    default:
-                        break
-                    }
-                }
-            }
-            .onChange(of: deepLink.pendingSettingsTarget) { _ in
-                applyPendingDeepLink()
-            }
         }
         // [FEAT-261105-11] Mirrored in Arabic / Persian; a no-op otherwise.
         .settingsLayoutDirection()
@@ -546,7 +545,7 @@ struct SettingsSheet: View {
         // Reset path so deep links are predictable: a deep link always
         // lands on the requested destination as the only stack entry,
         // not on top of whatever the user was browsing earlier.
-        navPath = NavigationPath()
+        navPath = []
         switch target {
         case .home:
             break // already at Settings root

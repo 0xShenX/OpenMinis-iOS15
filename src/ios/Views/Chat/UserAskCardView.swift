@@ -221,7 +221,7 @@ struct UserAskCardView: View {
     /// No live state yet (e.g. just relaunched, recovery still scanning).
     private var waitingPlaceholder: some View {
         HStack(spacing: 10) {
-            Image(systemName: "questionmark.bubble")
+            Image(systemName: CompatSystemSymbol.name("questionmark.bubble"))
                 .foregroundStyle(Color.accentColor)
             Text(AppLocalized("Waiting for your answer…"))
                 .font(.system(size: t.secondary))
@@ -361,7 +361,7 @@ private struct UserAskPendingCard: View {
         HStack(spacing: 8) {
             ZStack {
                 Circle().fill(tint.opacity(0.15)).frame(width: 28, height: 28)
-                Image(systemName: q.type == .confirm ? "exclamationmark.shield.fill" : "questionmark.bubble.fill")
+                Image(systemName: CompatSystemSymbol.name(q.type == .confirm ? "exclamationmark.shield.fill" : "questionmark.bubble.fill"))
                     .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(tint)
             }
@@ -523,7 +523,7 @@ private struct UserAskPendingCard: View {
             haptic()
         } label: {
             HStack(alignment: .top, spacing: 10) {
-                Image(systemName: icon)
+                Image(systemName: CompatSystemSymbol.name(icon))
                     .font(.system(size: t.icon))
                     .foregroundStyle(selected ? tint : ChatColors.tertiaryText)
                     .frame(width: t.icon + 4)
@@ -589,7 +589,7 @@ private struct UserAskPendingCard: View {
     private func choiceRow(icon: String, label: String, selected: Bool, trailingIcon: String? = nil, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(spacing: 10) {
-                Image(systemName: icon)
+                Image(systemName: CompatSystemSymbol.name(icon))
                     .font(.system(size: t.icon))
                     .foregroundStyle(selected ? tint : ChatColors.tertiaryText)
                     .frame(width: t.icon + 4)
@@ -599,7 +599,7 @@ private struct UserAskPendingCard: View {
                     .lineLimit(2)
                 Spacer(minLength: 0)
                 if let trailingIcon {
-                    Image(systemName: trailingIcon)
+                    Image(systemName: CompatSystemSymbol.name(trailingIcon))
                         .font(.system(size: t.secondary))
                         .foregroundStyle(ChatColors.tertiaryText)
                 }
@@ -673,25 +673,38 @@ private struct UserAskPendingCard: View {
             // A long locale at a large font falls back to the pair on its own
             // right-aligned row with Previous below on the left, then to a stack.
             let showsPrevious = PendingAsk.showsPrevious(at: index)
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 8) {
-                    if showsPrevious {
-                        previousButton(fill: false)
-                    }
-                    Spacer(minLength: 12)
-                    cancelButton
-                    allowOnceButton
-                }
-                VStack(alignment: .leading, spacing: 12) {
+            if #available(iOS 16.0, *) {
+                ViewThatFits(in: .horizontal) {
                     HStack(spacing: 8) {
-                        Spacer(minLength: 0)
+                        if showsPrevious {
+                            previousButton(fill: false)
+                        }
+                        Spacer(minLength: 12)
                         cancelButton
                         allowOnceButton
                     }
-                    if showsPrevious {
-                        previousButton(fill: false)
+                    VStack(alignment: .leading, spacing: 12) {
+                        HStack(spacing: 8) {
+                            Spacer(minLength: 0)
+                            cancelButton
+                            allowOnceButton
+                        }
+                        if showsPrevious {
+                            previousButton(fill: false)
+                        }
+                    }
+                    VStack(alignment: .trailing, spacing: 8) {
+                        cancelButton
+                        allowOnceButton
+                        if showsPrevious {
+                            previousButton(fill: false)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                        }
                     }
                 }
+            } else {
+                // iOS 15 uses the most conservative arrangement the iOS 16
+                // ViewThatFits ladder falls back to.
                 VStack(alignment: .trailing, spacing: 8) {
                     cancelButton
                     allowOnceButton
@@ -841,7 +854,7 @@ private struct UserAskResolvedCard: View {
                 HStack(alignment: .center, spacing: 12) {
                     ZStack {
                         Circle().fill(tint.opacity(0.15)).frame(width: 34, height: 34)
-                        Image(systemName: glyph)
+                        Image(systemName: CompatSystemSymbol.name(glyph))
                             .font(.system(size: 13, weight: .bold))
                             .foregroundStyle(tint)
                     }
@@ -1110,7 +1123,7 @@ private struct UserAskInputSheet: View {
     @State private var savedVoiceExpanded: Bool?
 
     var body: some View {
-        NavigationStack {
+        CompatNavigationStack {
             VStack(alignment: .leading, spacing: 12) {
                 Text(question)
                     .font(.system(size: t.resolvedDetail))
@@ -1124,8 +1137,7 @@ private struct UserAskInputSheet: View {
                 // editing with the keyboard. Grows with the text between 3 and 8
                 // lines, then scrolls. One hairline frame: a TextEditor in a
                 // filled box read as a thick double frame in dark mode.
-                TextField("", text: $text, axis: .vertical)
-                    .lineLimit(3...8)
+                CompatMultilineTextField("", text: $text, lineLimit: 3...8)
                     .font(.system(size: t.question))
                     .focused($focused)
                     .padding(.horizontal, 12)
@@ -1681,7 +1693,7 @@ struct UserAskSummaryView: View {
     private var sheet: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 10) {
-                Label(AppLocalized("Question for you"), systemImage: "questionmark.bubble")
+                Label(AppLocalized("Question for you"), systemImage: CompatSystemSymbol.name("questionmark.bubble"))
                     .font(.system(size: t.title, weight: .semibold))
                     .foregroundStyle(ChatColors.primaryText)
                 ForEach(Array(rows.enumerated()), id: \.offset) { _, row in

@@ -382,7 +382,7 @@ extension AIChatView {
                         // font stands well above the letters beside it and reads
                         // as a stray, oversized mark in this small row.
                         if let symbol = displayedSpeedTier.badgeSymbol {
-                            Image(systemName: symbol)
+                            Image(systemName: CompatSystemSymbol.name(symbol))
                                 .resizable()
                                 .scaledToFit()
                                 .frame(height: ceil(UIFont.systemFont(ofSize: 9).capHeight))
@@ -541,7 +541,7 @@ extension AIChatView {
                     showThinkingLevelSheet = false
                 }
             )
-            .presentationDetents([.medium])
+            .compatPresentationDetents([.medium])
         }
     }
 
@@ -608,6 +608,7 @@ extension AIChatView {
 /// So bounds at the ideal width are not a real gap. The title is centred in the
 /// last gap UIKit really gave, measured from the host's leading edge, which
 /// stays on the container's.
+@available(iOS 16.0, *)
 private struct ChatNavGapCentredLayout: Layout {
     struct Cache {
         var gapWidth: CGFloat?

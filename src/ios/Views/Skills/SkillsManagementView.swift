@@ -222,7 +222,7 @@ struct SkillsManagementView: View {
                 .font(.caption2)
                 .foregroundStyle(.green)
         case .session:
-            Image(systemName: "bubble.left.and.text.bubble.right")
+            Image(systemName: CompatSystemSymbol.name("bubble.left.and.text.bubble.right"))
                 .font(.caption2)
                 .foregroundStyle(.purple)
         }
@@ -289,7 +289,7 @@ private struct ImportSkillSheet: View {
     }
 
     var body: some View {
-        NavigationStack {
+        CompatNavigationStack {
             Form {
                 Picker("Import Method", selection: $importMode) {
                     ForEach(ImportMode.allCases, id: \.self) { mode in
@@ -500,7 +500,7 @@ private struct SettingsActionIcon: View {
     let color: Color
 
     var body: some View {
-        Image(systemName: systemImage)
+        Image(systemName: CompatSystemSymbol.name(systemImage))
             .font(.system(size: 9))
             .foregroundStyle(.white)
             .frame(width: 21, height: 21)
@@ -644,10 +644,10 @@ private struct SkillDetailView: View {
                             .buttonStyle(.plain)
                         }
                     }
-                    LabeledContent("Version", value: skill.version)
+                    CompatLabeledContent("Version", value: skill.version)
                     // [FEAT-261107-01] What the model is told besides the name.
                     if !skill.triggers.isEmpty {
-                        LabeledContent(AppLocalized("Triggers")) {
+                        CompatLabeledContent(AppLocalized("Triggers")) {
                             Text(skill.triggers.joined(separator: ", "))
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
@@ -656,12 +656,12 @@ private struct SkillDetailView: View {
                     }
                     SkillPromptLengthNote(description: skill.description, triggers: skill.triggers, explains: true)
                     if let modDate = latestFileModDate {
-                        LabeledContent("Last Modified") {
+                        CompatLabeledContent("Last Modified") {
                             Text(Self.relativeTime(modDate))
                                 .foregroundStyle(.secondary)
                         }
                     }
-                    LabeledContent("Source") {
+                    CompatLabeledContent("Source") {
                         switch skill.importSource {
                         case .url(let url):
                             if showSourceURLCopied {
@@ -691,7 +691,7 @@ private struct SkillDetailView: View {
                             withAnimation { showSourceURLCopied = false }
                         }
                     })
-                    LabeledContent(AppLocalized("Usage")) {
+                    CompatLabeledContent(AppLocalized("Usage")) {
                         let freq = store.usageFrequency(for: skill.id)
                         Text(usageFrequencyLabel(freq))
                             .foregroundStyle(usageFrequencyColor(freq))
@@ -790,7 +790,7 @@ private struct SkillDetailView: View {
                                 Text(relativePath)
                                     .font(.system(.subheadline, design: .monospaced))
                             } icon: {
-                                Image(systemName: fileIcon(for: relativePath))
+                                Image(systemName: CompatSystemSymbol.name(fileIcon(for: relativePath)))
                                     .foregroundStyle(.secondary)
                             }
                         }
@@ -1050,8 +1050,8 @@ private struct SkillFileDetailView: View {
             .navigationTitle(fileName)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                if hasChanges {
-                    ToolbarItem(placement: .topBarTrailing) {
+                ToolbarItem(placement: .topBarTrailing) {
+                    if hasChanges {
                         Button(AppLocalized("Save")) { save() }
                     }
                 }
@@ -1087,7 +1087,7 @@ struct MinisSkillsBrowserView: View {
     @StateObject private var coordinator = SkillBrowserCoordinator()
 
     var body: some View {
-        NavigationStack {
+        CompatNavigationStack {
             ZStack {
                 SkillBrowserWebView(coordinator: coordinator)
                     .ignoresSafeArea(edges: .bottom)
@@ -1414,7 +1414,7 @@ private struct ActivityView: View {
             if let url { Label(url.lastPathComponent, systemImage: "doc.zipper").font(.headline) }
             HStack {
                 if let url {
-                    ShareLink(item: url)
+                    MinisURLShareButton(item: url)
                     Button(String(localized: "Show in Finder")) { NSWorkspace.shared.activateFileViewerSelecting([url]) }
                 }
                 Spacer()

@@ -184,6 +184,7 @@ struct UnreadSourceLabel: View {
 /// long message), and none gets less than its minimum (or its ideal width,
 /// when that is smaller). All truncate at the tail. Placement is mirrored for
 /// right-to-left languages by SwiftUI.
+@available(iOS 16.0, *)
 struct TitleTagLayout: Layout {
     var spacing: CGFloat
     /// Minimum width of each subview, in order; missing entries are 0.

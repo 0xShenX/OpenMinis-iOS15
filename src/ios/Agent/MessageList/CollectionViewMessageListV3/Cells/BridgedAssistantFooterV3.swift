@@ -124,7 +124,7 @@ struct BridgedAssistantFooterV3: View {
                 .sheet(isPresented: $showRetryLog) {
                     RetryLogSheet(key: retryLogKey)
                 }
-                .contextMenu {
+                .compatContextMenu {
                     Button {
                         let text = message.blocks
                             .filter { if case .text = $0.kind { return true }; return false }
@@ -171,7 +171,7 @@ struct BridgedAssistantFooterV3: View {
                         Button {
                             onForceSync()
                         } label: {
-                            Label(AppLocalized("Force Sync"), systemImage: "arrow.triangle.2.circlepath.icloud")
+                            Label(AppLocalized("Force Sync"), systemImage: CompatSystemSymbol.name("arrow.triangle.2.circlepath.icloud"))
                         }
                     }
                     if let onCompact = bridge.onCompact {

@@ -551,10 +551,10 @@ struct SelectableMarkdownView: UIViewRepresentable {
         // becomes a measurable chunk of every updateUIView pass (and
         // updateUIView runs on each SwiftUI body re-evaluation, so it
         // multiplies during streaming and self-sizing measurement loops).
-        let imageMatches = markdown.ranges(of: /!\[([^\]]*)\]\(([^)]+)\)/)
+        let imageMatches = MarkdownStripper.imageSyntaxMatches(in: markdown)
         if !imageMatches.isEmpty {
             for match in imageMatches {
-                let matchStr = String(markdown[match])
+                let matchStr = match
                 imgLogger.info("[MinisImage][StreamParse] image markdown found: \(matchStr)")
             }
             let imageBlockCount = content.blocks.flatMap { Self.collectImageNodes(from: $0) }.count

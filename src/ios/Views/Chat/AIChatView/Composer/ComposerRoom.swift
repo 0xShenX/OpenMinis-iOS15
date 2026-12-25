@@ -173,7 +173,7 @@ struct ComposerVisibleAreaProbe: UIViewRepresentable {
     static func measuring(room: ComposerRoom) -> some View {
         ComposerVisibleAreaProbe(room: room)
             .allowsHitTesting(false)
-            .onGeometryChange(for: CGRect.self) { proxy in
+            .compatOnGeometryChange(for: CGRect.self) { proxy in
                 proxy.frame(in: .global)
             } action: { [room] frame in
                 room.setProbeFrame(frame)

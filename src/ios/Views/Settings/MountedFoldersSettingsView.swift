@@ -131,7 +131,7 @@ struct MountedFoldersSettingsView: View {
             }
         }
         .sheet(isPresented: $showingNetworkEditor) {
-            NavigationStack {
+            CompatNavigationStack {
                 NetworkMountEditorView(existing: nil)
                     .toolbar {
                         ToolbarItem(placement: .cancellationAction) {
@@ -531,7 +531,7 @@ private struct AddMountSheet: View {
     let onConfirm: () -> Void
 
     var body: some View {
-        NavigationStack {
+        CompatNavigationStack {
             Form {
                 if let url = sourceURL {
                     Section {

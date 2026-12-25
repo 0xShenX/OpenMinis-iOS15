@@ -819,7 +819,7 @@ struct InlineVoiceInputView: View {
             viewModel.refreshInputProvider()
         }
         .sheet(isPresented: $showModelSelector) {
-            NavigationStack {
+            CompatNavigationStack {
                 UnifiedModelPicker(config: .voiceInput())
             }
         }
@@ -898,7 +898,7 @@ struct InlineVoiceInputView: View {
             if viewModel.isEditingTranscript || !viewModel.transcript.isEmpty {
                 transcriptArea
                     .frame(height: transcriptBandHeight)
-                    .onGeometryChange(for: CGRect.self) { proxy in
+                    .compatOnGeometryChange(for: CGRect.self) { proxy in
                         proxy.frame(in: .named(Self.panelSpace))
                     } action: { transcriptBandFrame = $0 }
             }
@@ -949,7 +949,7 @@ struct InlineVoiceInputView: View {
             .animation(.easeInOut(duration: 0.2), value: viewModel.state)
             .animation(.easeInOut(duration: 0.2), value: viewModel.isEditingTranscript)
             // [FIX-261027-04] For `editChrome`.
-            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { h in
+            .compatOnGeometryChange(for: CGFloat.self) { $0.size.height } action: { h in
                 guard h > 0, abs(h - editStatusRowHeight) > 0.5 else { return }
                 editStatusRowHeight = h
             }
@@ -1108,7 +1108,7 @@ struct InlineVoiceInputView: View {
                             Color.clear.preference(key: TranscriptContentHeightKey.self,
                                                    value: geo.size.height)
                         })
-                        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { transcriptTextWidth = $0 }
+                        .compatOnGeometryChange(for: CGFloat.self) { $0.size.width } action: { transcriptTextWidth = $0 }
                         .contextMenu {
                             Button(role: .destructive) {
                                 viewModel.clearTranscript()

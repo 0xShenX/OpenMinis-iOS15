@@ -24,7 +24,7 @@ struct SplitDetailPlaceholder: View {
 
     /// A load quicker than this shows an empty column, not a spinner that
     /// blinks in and out.
-    static let spinnerDelay: Duration = .milliseconds(250)
+    static let spinnerDelay: UInt64 = 250_000_000
 
     @State private var showsSpinner = false
 
@@ -42,7 +42,7 @@ struct SplitDetailPlaceholder: View {
                     }
                 }
                 .task {
-                    try? await Task.sleep(for: Self.spinnerDelay)
+                    try? await Task.sleep(nanoseconds: Self.spinnerDelay)
                     withAnimation(.easeIn(duration: 0.2)) { showsSpinner = true }
                 }
                 .accessibilityElement(children: .combine)

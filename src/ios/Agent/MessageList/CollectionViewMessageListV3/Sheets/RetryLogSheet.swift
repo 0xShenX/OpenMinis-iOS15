@@ -55,7 +55,7 @@ struct RetryLogSheet: View {
     private var runEnded: Bool { live.isEmpty && !lastSeen.isEmpty }
 
     var body: some View {
-        NavigationStack {
+        CompatNavigationStack {
             List {
                 if shown.isEmpty {
                     Text("No retries so far in this run.")
@@ -82,7 +82,7 @@ struct RetryLogSheet: View {
                 }
             }
         }
-        .presentationDetents([.medium, .large])
+        .compatPresentationDetents([.medium, .large])
         .onAppear { if !live.isEmpty { lastSeen = live } }
         .onChange(of: live) { new in if !new.isEmpty { lastSeen = new } }
     }
@@ -91,7 +91,7 @@ struct RetryLogSheet: View {
     private func row(_ e: RetryLogEvent) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 6) {
-                Image(systemName: icon(e.kind))
+                Image(systemName: CompatSystemSymbol.name(icon(e.kind)))
                     .font(.system(size: 12, weight: .semibold))
                     .foregroundStyle(Color.orange)
                 Text(title(e.kind)).font(.subheadline.weight(.semibold))

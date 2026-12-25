@@ -36,8 +36,8 @@ struct BackupHistoryDetailView: View {
             // Hidden while the run is live: a delete that dropped the record
             // while the upload kept running would strand a job with nothing
             // tracking it. Stop it first — this button is then right here.
-            if !isLive {
-                ToolbarItem(placement: .topBarTrailing) {
+            ToolbarItem(placement: .topBarTrailing) {
+                if !isLive {
                     Button(role: .destructive) {
                         showDeleteConfirm = true
                     } label: {
@@ -124,7 +124,7 @@ struct BackupHistoryDetailView: View {
 
     private var summarySection: some View {
         Section {
-            LabeledContent("Status") {
+            CompatLabeledContent("Status") {
                 // An HStack, NOT a Label. `Label` reserves an icon column and
                 // sizes it from the environment; dropped into LabeledContent's
                 // value slot that column stretched, making this one row 245pt
@@ -132,25 +132,25 @@ struct BackupHistoryDetailView: View {
                 // "Completed", with the row separator drawn across the middle
                 // of it. Measured on device (iPhone 11) before and after.
                 HStack(spacing: 4) {
-                    Image(systemName: BackupHistoryRow.statusIcon(record.status))
+                    Image(systemName: CompatSystemSymbol.name(BackupHistoryRow.statusIcon(record.status)))
                     Text(BackupHistoryRow.statusText(record.status))
                 }
                 .foregroundStyle(BackupHistoryRow.statusColour(record.status))
             }
-            LabeledContent("Started",
+            CompatLabeledContent("Started",
                            value: record.startedAt.formatted(date: .abbreviated, time: .shortened))
             if let d = record.duration {
-                LabeledContent("Duration", value: durationText(d))
+                CompatLabeledContent("Duration", value: durationText(d))
             }
             if record.totalBytes > 0 {
-                LabeledContent("Size", value: ByteCountFormatter.string(
+                CompatLabeledContent("Size", value: ByteCountFormatter.string(
                     fromByteCount: record.totalBytes, countStyle: .file))
             }
             // `value:` takes a plain String, which does NOT route through the
             // string catalog the way a bare `Text("…")` literal does — so the
             // Yes/No here has to be localized explicitly or it stays English
             // in every locale.
-            LabeledContent("Encrypted",
+            CompatLabeledContent("Encrypted",
                            value: record.encrypted ? AppLocalized("Yes") : AppLocalized("No"))
             if let name = record.packageName {
                 // A hand-built HStack, NOT `LabeledContent`.
@@ -195,12 +195,12 @@ struct BackupHistoryDetailView: View {
                 // "how many" but never "which ones", which is the actual
                 // question. Older records predate the list and stay plain.
                 if record.skippedEntries.isEmpty {
-                    LabeledContent("Files excluded", value: "\(record.skippedFiles) file(s)")
+                    CompatLabeledContent("Files excluded", value: "\(record.skippedFiles) file(s)")
                 } else {
                     NavigationLink {
                         BackupSkippedFilesView(record: record)
                     } label: {
-                        LabeledContent("Files excluded",
+                        CompatLabeledContent("Files excluded",
                                        value: "\(record.skippedFiles) file(s)")
                     }
                 }
@@ -465,7 +465,7 @@ struct BackupHistoryRow: View {
             if record.status == .running {
                 BackupRunningIndicator()
             } else {
-                Image(systemName: Self.statusIcon(record.status))
+                Image(systemName: CompatSystemSymbol.name(Self.statusIcon(record.status)))
                     .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(.white)
                     .frame(width: 28, height: 28)

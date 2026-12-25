@@ -119,7 +119,7 @@ struct ScheduledTaskDetailView: View {
 
     private var headerCard: some View {
         HStack(alignment: .top, spacing: 12) {
-            Image(systemName: ScheduledAccent.icon)
+            Image(systemName: CompatSystemSymbol.name(ScheduledAccent.icon))
                 .font(.system(size: 19, weight: .semibold))
                 .foregroundStyle(ScheduledAccent.color)
                 .frame(width: 44, height: 44)
@@ -351,7 +351,7 @@ struct ScheduledTaskDetailView: View {
     }
 
     private func sectionTitle(_ title: String, systemImage: String) -> some View {
-        Label(title, systemImage: systemImage)
+        Label(title, systemImage: CompatSystemSymbol.name(systemImage))
             .font(.subheadline.weight(.semibold))
             .foregroundStyle(.primary)
             .labelStyle(.titleAndIcon)
@@ -712,7 +712,7 @@ struct ScheduledPillFace: View {
                 .trim(from: 0, to: ringFraction)
                 .stroke(ScheduledAccent.color, style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
                 .rotationEffect(.degrees(-90))
-            Image(systemName: glyph)
+            Image(systemName: CompatSystemSymbol.name(glyph))
                 .font(.system(size: ringSize * 0.46, weight: .semibold))
                 .foregroundStyle(ScheduledAccent.color)
         }
@@ -816,10 +816,10 @@ struct ScheduledTaskBanner: View {
         .accessibilityAction(named: Text(AppLocalized("Cancel All Scheduled Tasks"))) { confirmCancelAll = true }
         // [T-sched-run-now] Offered only while counting down; the action
         // re-checks at activation like the menu item.
-        .accessibilityActions {
-            if runNowOffered(jobId: state.job.id, phase: state.phase) {
-                Button(AppLocalized("Run Now")) { runNow(state.job.id, run: state.job.runsDone) }
-            }
+        .compatAccessibilityAction(
+            offered: runNowOffered(jobId: state.job.id, phase: state.phase),
+            named: Text(AppLocalized("Run Now"))) {
+            runNow(state.job.id, run: state.job.runsDone)
         }
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .padding(.horizontal, 12)

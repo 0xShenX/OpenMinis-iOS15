@@ -25,7 +25,7 @@ struct TokenUsageSheet: View {
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        NavigationStack {
+        CompatNavigationStack {
             List {
                 let s = vm.sessionTokenStats
 
@@ -112,7 +112,7 @@ private struct StatRow: View {
                         .frame(width: 14, height: 14)
                 }
             } else {
-                Label(label, systemImage: icon)
+                Label(label, systemImage: CompatSystemSymbol.name(icon))
             }
             Spacer()
             Text(value)

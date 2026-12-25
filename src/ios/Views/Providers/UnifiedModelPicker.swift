@@ -468,7 +468,7 @@ struct UnifiedModelPicker: View {
     /// re-filters. 120ms sits inside the 100-150ms the issue suggests: long
     /// enough that a burst of typing is one pass, short enough to feel
     /// immediate.
-    private static let searchDebounce: Duration = .milliseconds(120)
+    private static let searchDebounce: UInt64 = 120_000_000
 
     /// [T-picker-search-cap] Rows rendered for one search.
     ///
@@ -700,7 +700,7 @@ struct UnifiedModelPicker: View {
                 return
             }
             searchDebounceTask = Task { @MainActor in
-                try? await Task.sleep(for: Self.searchDebounce)
+                try? await Task.sleep(nanoseconds: Self.searchDebounce)
                 guard !Task.isCancelled else { return }
                 debouncedSearch = trimmed
             }
@@ -724,12 +724,12 @@ struct UnifiedModelPicker: View {
         }
         .toolbar { toolbarContent }
         .sheet(isPresented: $showCreateGroupSheet) {
-            NavigationStack {
+            CompatNavigationStack {
                 UnifiedModelPicker(config: createGroupConfig())
             }
         }
         .sheet(isPresented: $showGroupsManager) {
-            NavigationStack {
+            CompatNavigationStack {
                 ModelGroupsView()
                     .toolbar {
                         ToolbarItem(placement: .cancellationAction) {
@@ -743,7 +743,7 @@ struct UnifiedModelPicker: View {
             // the picker (same pattern as the Model Groups "Edit" sheet), so the
             // user returns to the picker with their place kept. Edits land in the
             // store and the picker rebuilds from `configRevision`.
-            NavigationStack {
+            CompatNavigationStack {
                 ProviderInstanceDetailView(instanceId: target.id)
                     .toolbar {
                         // Leading: the detail page's own action owns the trailing slot.
@@ -756,8 +756,8 @@ struct UnifiedModelPicker: View {
         .sheet(item: $quotaDetailProvider) { target in
             // [T-quota-badge-ui] Read-only quota details, on top of the picker.
             QuotaDetailSheet(instanceId: target.id)
-                .presentationDetents([.medium, .large])
-                .presentationDragIndicator(.visible)
+                .compatPresentationDetents([.medium, .large])
+                .compatPresentationDragIndicator(.visible)
         }
         .sheet(item: $quickTestEntry) { entry in
             // [T-quicktest-stale-session] .id(entry.id) forces a FRESH view
@@ -768,8 +768,8 @@ struct UnifiedModelPicker: View {
             // model while TestSession still ran the OLD one.
             ModelQuickTestSheet(entry: entry)
                 .id(entry.id)
-                .presentationDetents([.medium, .large])
-                .presentationDragIndicator(.visible)
+                .compatPresentationDetents([.medium, .large])
+                .compatPresentationDragIndicator(.visible)
         }
     }
 
@@ -797,7 +797,7 @@ struct UnifiedModelPicker: View {
         Button {
             quickTestEntry = entry
         } label: {
-            Image(systemName: "bolt.badge.checkmark")
+            Image(systemName: CompatSystemSymbol.name("bolt.badge.checkmark"))
                 .font(.system(size: 15, weight: .medium))
                 .foregroundStyle(.tint)
                 .frame(width: 32, height: 32)
@@ -862,20 +862,20 @@ struct UnifiedModelPicker: View {
 
     @ToolbarContentBuilder
     private var toolbarContent: some ToolbarContent {
-        if isMulti {
-            ToolbarItem(placement: .topBarLeading) {
+        ToolbarItemGroup(placement: .topBarLeading) {
+            if isMulti {
                 Button("Cancel") { dismiss() }
             }
-            ToolbarItem(placement: .topBarTrailing) {
+        }
+        ToolbarItemGroup(placement: .topBarTrailing) {
+            if isMulti {
                 Button("Add (\(selectedEntryIds.count))") {
                     config.onAddMulti?(selectedEntryIds)
                     dismiss()
                 }
                 .font(.body.weight(.semibold))
                 .disabled(selectedEntryIds.isEmpty)
-            }
-        } else {
-            ToolbarItem(placement: .topBarTrailing) {
+            } else {
                 Button("Done") { dismiss() }
             }
         }
@@ -1152,12 +1152,21 @@ struct UnifiedModelPicker: View {
                 // to make room for the fixed-size tags ("Claude / Sonnet 5 [pill]
                 // [Active]"), and a wrapped text is only as wide as its longest
                 // line, which left the unused space on the right.
+                if #available(iOS 16.0, *) {
                 ViewThatFits(in: .horizontal) {
                     HStack(alignment: .quotaCapCenter, spacing: 4) {
                         memberRowName(entry, disabled: disabled)
                             .fixedSize(horizontal: true, vertical: false)
                         memberRowTags(entry, isSystem: isSystem, isActive: isActive, disabled: disabled)
                     }
+                    VStack(alignment: .leading, spacing: 2) {
+                        memberRowName(entry, disabled: disabled)
+                        HStack(alignment: .center, spacing: 4) {
+                            memberRowTags(entry, isSystem: isSystem, isActive: isActive, disabled: disabled)
+                        }
+                    }
+                }
+                } else {
                     VStack(alignment: .leading, spacing: 2) {
                         memberRowName(entry, disabled: disabled)
                         HStack(alignment: .center, spacing: 4) {
@@ -1460,7 +1469,7 @@ struct UnifiedModelPicker: View {
                     .font(.system(size: 20))
                     .foregroundStyle(isSelected ? Color.accentColor : Color(UIColor.tertiaryLabel))
 
-                Image(systemName: traits.iconSymbol)
+                Image(systemName: CompatSystemSymbol.name(traits.iconSymbol))
                     .font(.system(size: 11))
                     .foregroundStyle(traits.tint)
                     .frame(width: 14)
@@ -1482,6 +1491,7 @@ struct UnifiedModelPicker: View {
                     // of a 245 pt column). One line when it all fits; otherwise the
                     // id keeps the full width and the tags drop below it.
                     let badges = traits.subtitle == nil ? modalityBadges(entry.model) : []
+                    if #available(iOS 16.0, *) {
                     ViewThatFits(in: .horizontal) {
                         HStack(spacing: 4) {
                             entryRowSubtitle(entry, traits: traits)
@@ -1493,6 +1503,16 @@ struct UnifiedModelPicker: View {
                             }
                             entryRowTags(badges, disabled: disabled)
                         }
+                        VStack(alignment: .leading, spacing: 2) {
+                            entryRowSubtitle(entry, traits: traits)
+                            if !badges.isEmpty || disabled {
+                                HStack(spacing: 4) {
+                                    entryRowTags(badges, disabled: disabled)
+                                }
+                            }
+                        }
+                    }
+                    } else {
                         VStack(alignment: .leading, spacing: 2) {
                             entryRowSubtitle(entry, traits: traits)
                             if !badges.isEmpty || disabled {

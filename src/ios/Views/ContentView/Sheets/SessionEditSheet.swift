@@ -41,7 +41,7 @@ struct SessionEditSheet: View {
     ]
 
     var body: some View {
-        NavigationStack {
+        CompatNavigationStack {
             List {
                 Section("Title") {
                     TextField("Session title", text: $editTitle)
@@ -54,7 +54,7 @@ struct SessionEditSheet: View {
                                 editCategory = cat.key
                             } label: {
                                 VStack(spacing: 6) {
-                                    Image(systemName: cat.icon)
+                                    Image(systemName: CompatSystemSymbol.name(cat.icon))
                                         .font(.system(size: 20))
                                         .foregroundStyle(editCategory == cat.key ? .white : cat.color)
                                         .frame(width: 44, height: 44)
@@ -103,7 +103,7 @@ struct SessionEditSheet: View {
                         guard !title.isEmpty else { return }
                         onSave(title, editCategory.isEmpty ? nil : editCategory)
                     }
-                    .bold()
+                    .font(.body.bold())
                     .disabled(editTitle.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 }
             }

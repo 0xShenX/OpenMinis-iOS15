@@ -292,6 +292,7 @@ struct SidebarEdgeSwipe: UIViewRepresentable {
         coordinator.uninstall()
     }
 
+    @available(iOS 16.0, *)
     func sizeThatFits(_ proposal: ProposedViewSize, uiView: AnchorView, context: Context) -> CGSize? {
         .zero
     }

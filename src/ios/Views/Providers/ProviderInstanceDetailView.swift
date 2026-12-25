@@ -118,7 +118,7 @@ struct ProviderInstanceDetailView: View {
             }
         }
         .sheet(isPresented: $showManualTokenInput) {
-            NavigationStack {
+            CompatNavigationStack {
                 Form {
                     Section {
                         SecureField("Bearer token", text: $manualTokenInputText)
@@ -163,7 +163,7 @@ struct ProviderInstanceDetailView: View {
                     }
                 }
             }
-            .presentationDetents([.medium])
+            .compatPresentationDetents([.medium])
         }
         .alert("Delete Provider", isPresented: $showDeleteConfirm) {
             Button("Delete", role: .destructive) {
@@ -409,7 +409,7 @@ struct ProviderInstanceDetailView: View {
                     // Refresh: what was found, or why the list did not change.
                     if let outcome = refreshOutcome {
                         let summary = ModelRefreshSummary(outcome)
-                        Label(summary.text, systemImage: summary.systemImage)
+                        Label(summary.text, systemImage: CompatSystemSymbol.name(summary.systemImage))
                             .font(.caption)
                             .foregroundStyle(summary.isProblem ? .orange : .green)
                             .textSelection(.enabled)
@@ -484,11 +484,11 @@ struct ProviderInstanceDetailView: View {
                 let tempURL = FileManager.default.temporaryDirectory.appendingPathComponent("\(label).json")
                 let _ = try? json.write(to: tempURL, atomically: true, encoding: .utf8)
                 ProviderShareSheet(url: tempURL)
-                    .presentationDetents([.medium])
+                    .compatPresentationDetents([.medium])
             } else {
                 Text("Failed to export provider configuration.")
                     .foregroundStyle(.secondary)
-                    .presentationDetents([.medium])
+                    .compatPresentationDetents([.medium])
             }
         }
     }
@@ -1046,7 +1046,7 @@ struct ProviderInstanceDetailView: View {
             }
             // Output modalities (tinted, generate-style glyphs).
             if modality.contains(.imageOutput) {
-                Image(systemName: "photo.badge.plus")
+                Image(systemName: CompatSystemSymbol.name("photo.badge.plus"))
                     .font(.caption2)
                     .foregroundStyle(.tint)
                     .accessibilityLabel(AppLocalized("Image output"))
@@ -1372,7 +1372,7 @@ struct AddCustomModelSheet: View {
     /// hint and an optional listen-first Quick Test. Saving goes through the
     /// same `addModel()` with the same entry shape.
     private var voiceBody: some View {
-        NavigationStack {
+        CompatNavigationStack {
             List {
                 Section {
                     TextField(CustomVoiceEntryPolicy.placeholder(for: voiceVendor)
@@ -1436,7 +1436,7 @@ struct AddCustomModelSheet: View {
             .sheet(item: $auditionEntry) { entry in
                 ModelQuickTestSheet(entry: entry)
                     .id(entry.id)
-                    .presentationDetents([.medium, .large])
+                    .compatPresentationDetents([.medium, .large])
             }
         }
     }
@@ -1466,7 +1466,7 @@ struct AddCustomModelSheet: View {
     }
 
     private var modelBody: some View {
-        NavigationStack {
+        CompatNavigationStack {
             List {
                 Section {
                     TextField("Model ID (e.g. claude-3-opus-latest)", text: $modelId)
@@ -1673,7 +1673,7 @@ struct ModelEntryDetailSheet: View {
     @State private var showResetAlert: Bool = false
 
     var body: some View {
-        NavigationStack {
+        CompatNavigationStack {
             List {
                 Section("Identity") {
                     HStack {
@@ -1685,7 +1685,7 @@ struct ModelEntryDetailSheet: View {
                             // stays visible while editing. Single-line +
                             // trailing alignment lost the cursor past the row
                             // edge with no horizontal autoscroll.
-                            TextField("model-id", text: $modelId, axis: .vertical)
+                            CompatMultilineTextField("model-id", text: $modelId)
                                 .font(.system(.body, design: .monospaced))
                                 .multilineTextAlignment(.trailing)
                                 .textInputAutocapitalization(.never)
@@ -1839,7 +1839,7 @@ struct ModelEntryDetailSheet: View {
                         AppLogger(category: "QuickTest").info("[QuickTest] button tapped model=\(entry.model.id)")
                         showQuickTest = true
                     } label: {
-                        Label(AppLocalized("Quick Test"), systemImage: "bolt.badge.checkmark")
+                        Label(AppLocalized("Quick Test"), systemImage: CompatSystemSymbol.name("bolt.badge.checkmark"))
                     }
                     .buttonStyle(.borderless)
                 } footer: {
@@ -1865,7 +1865,7 @@ struct ModelEntryDetailSheet: View {
             // views activates constraints across hierarchies. `.immediately`
             // hides the keyboard outright on the first scroll, so it is never
             // left minimized for that path to resurrect.
-            .scrollDismissesKeyboard(.immediately)
+            .compatScrollDismissesKeyboardImmediately()
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Button("Cancel") {
@@ -1889,8 +1889,8 @@ struct ModelEntryDetailSheet: View {
                 // pin a stale TestSession.
                 ModelQuickTestSheet(entry: entry)
                     .id(entry.id)
-                    .presentationDetents([.medium, .large])
-                    .presentationDragIndicator(.visible)
+                    .compatPresentationDetents([.medium, .large])
+                    .compatPresentationDragIndicator(.visible)
             }
             .alert(
                 AppLocalized("Force Enable Thinking"),

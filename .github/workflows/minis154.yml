@@ -1,0 +1,44 @@
+name: Minis 1.16 iOS 15.4
+on:
+  workflow_dispatch:
+  push:
+    branches: ['ios154/minis-1.16']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: xcode-27
+    timeout-minutes: 110
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.26.x'
+          cache-dependency-path: deps/rclone-mobile/go.sum
+      - name: Prepare Xcode and native toolchain
+        run: |
+          xcodebuild -version
+          brew install llvm lld libarchive pkg-config meson ninja
+          xcodebuild -downloadComponent MetalToolchain || true
+      - uses: actions/cache@v4
+        id: native
+        with:
+          path: |
+            deps/lame-build
+            deps/frameworks
+            deps/libs
+            deps/resources
+            deps/include
+            vendor/RealTimeCutVADLibrary/Frameworks
+          key: minis154-arm64-v1-${{ hashFiles('deps/build*.sh','scripts/build154.sh','deps/rclone-mobile/**','.gitmodules') }}
+      - name: Build arm64 and sign for local installation
+        env:
+          RESTORED: ${{ steps.native.outputs.cache-hit }}
+        run: bash scripts/build154.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Minis-1.16-iOS15.4-TrollStore
+          path: build154/*.ipa
+          if-no-files-found: error

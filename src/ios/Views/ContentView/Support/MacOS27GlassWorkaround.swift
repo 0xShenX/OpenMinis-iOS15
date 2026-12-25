@@ -52,7 +52,7 @@ import SwiftUI
 /// Already ruled out, do not retry: `.scrollEdgeEffectStyle(.hard)` (the style
 /// applies but the height is unchanged, and it does not cover sticky headers —
 /// same report in Apple forums thread/795159); an opaque `.background` plus
-/// `.scrollContentBackground(.hidden)` (the list background is not what is
+/// `.compatHiddenScrollBackground(` (the list background is not what is
 /// sampled); mutating the effect view's hidden/alpha/frame at runtime (the
 /// system rebuilds and restores it on every layout, so the experiment shows
 /// nothing).
@@ -97,8 +97,8 @@ struct MacOS27OpaqueNavigationBar<S: ShapeStyle>: ViewModifier {
         if #available(iOS 26.0, *), MacOS27GlassWorkaround.isActive {
             content
                 .scrollEdgeEffectHidden(true, for: .top)
-                .toolbarBackground(background, for: .navigationBar)
-                .toolbarBackground(.visible, for: .navigationBar)
+                .compatNavigationBarBackground(background)
+                .compatVisibleNavigationBarBackground()
         } else {
             content
         }

@@ -45,7 +45,7 @@ struct EnvVarImportPreview: View {
     private var invalidCount: Int { rows.filter { !selectable($0) && $0.status != .identical }.count }
 
     var body: some View {
-        NavigationStack {
+        CompatNavigationStack {
             List {
                 Section {
                     let n = rows.count, x = newCount, y = conflictCount, z = invalidCount

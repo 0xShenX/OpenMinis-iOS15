@@ -159,7 +159,7 @@ struct SettingsFormField: View {
     var body: some View {
         #if os(macOS)
         Group {
-            if let axis {
+            if #available(iOS 16.0, *), let axis {
                 TextField(text: $text, prompt: label, axis: axis) { name ?? label }
             } else {
                 TextField(text: $text, prompt: label) { name ?? label }
@@ -169,13 +169,13 @@ struct SettingsFormField: View {
         #else
         switch title {
         case .key(let key):
-            if let axis {
+            if #available(iOS 16.0, *), let axis {
                 TextField(key, text: $text, axis: axis)
             } else {
                 TextField(key, text: $text)
             }
         case .verbatim(let string):
-            if let axis {
+            if #available(iOS 16.0, *), let axis {
                 TextField(string, text: $text, axis: axis)
             } else {
                 TextField(string, text: $text)

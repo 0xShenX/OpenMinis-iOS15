@@ -92,7 +92,7 @@ extension AIChatView {
                 // if rows are still missing after the grace.
                 onFirstFillDue: { sid in armReopenDots(sid) }
             )
-            .onGeometryChange(for: CGFloat.self) { proxy in
+            .compatOnGeometryChange(for: CGFloat.self) { proxy in
                 proxy.frame(in: .global).minX
             } action: { minX in
                 messageListGlobalMinX = minX
@@ -197,7 +197,7 @@ extension AIChatView {
     /// Shared label style for the floating scroll buttons (up / down).
     /// Surface lives in `FloatingCircleButtonSurface` (glass on iOS 26+).
     private func scrollFloatingButtonLabel(_ systemName: String) -> some View {
-        Image(systemName: systemName)
+        Image(systemName: CompatSystemSymbol.name(systemName))
             .font(.system(size: 14, weight: .semibold))
             .foregroundStyle(FloatingCircleButtonSurface.glyphStyle)
             .frame(width: 36, height: 36)
@@ -230,7 +230,7 @@ extension AIChatView {
                 // layout and trips a precondition on the iOS 18 async renderer
                 // (ViewGraphGeometryObservers.needsUpdate SIGTRAP). The action
                 // also fires with the initial value, covering the old onAppear.
-                .onGeometryChange(for: CGFloat.self) { proxy in
+                .compatOnGeometryChange(for: CGFloat.self) { proxy in
                     proxy.size.height
                 } action: { newH in
                     floatingBarHeight = newH

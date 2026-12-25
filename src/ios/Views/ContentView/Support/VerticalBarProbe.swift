@@ -81,6 +81,7 @@ struct VerticalBarProbe: UIViewRepresentable {
 
     func updateUIView(_ uiView: ProbeView, context: Context) {}
 
+    @available(iOS 16.0, *)
     func sizeThatFits(_ proposal: ProposedViewSize, uiView: ProbeView, context: Context) -> CGSize? {
         .zero
     }

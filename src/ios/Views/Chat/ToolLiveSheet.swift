@@ -847,7 +847,7 @@ extension FloatingToolBar {
                 previewInset: toolPreviewEnabled ? Self.thumbnailWidth + 18 : 0,
                 previewTrailing: trailing
             )
-            .onGeometryChange(for: CGFloat.self) { proxy in
+            .compatOnGeometryChange(for: CGFloat.self) { proxy in
                 proxy.size.height
             } action: { [height = $statusBarHeight] in
                 height.wrappedValue = $0
@@ -892,7 +892,7 @@ extension FloatingToolBar {
         .animation(.spring(response: 0.35, dampingFraction: 0.8), value: toolPreviewTrailing)
         // The bar's own frame: the thumbnail's drag offset does not move it,
         // so a drag in progress does not re-publish the dock every frame.
-        .onGeometryChange(for: CGRect.self) { proxy in
+        .compatOnGeometryChange(for: CGRect.self) { proxy in
             proxy.frame(in: .global)
         } action: { [frame = $barFrame] in
             frame.wrappedValue = $0
@@ -1188,7 +1188,7 @@ struct ToolLiveSheet: View {
         .onReceive(block.objectWillChange) { _ in
             blockUpdateTick += 1
         }
-        .presentationDragIndicator(.hidden)
+        .compatPresentationDragIndicator(.hidden)
         // Tapping a URL in shell output (underlined via attributedShellLine)
         // routes through `activeSheet` so it shares one `.sheet(item:)`
         // modifier with the browser takeover below.
@@ -1457,7 +1457,7 @@ struct ToolLiveSheet: View {
         .padding(.vertical, 10)
         .background(Color(UIColor.systemBackground))
         .fullScreenCover(isPresented: $showTerminal) {
-            NavigationStack {
+            CompatNavigationStack {
                 // Pre-fill the shell command the tool is currently running,
                 // WITHOUT a trailing newline — the user can review/edit and
                 // press Enter themselves (intentional, not auto-run).
@@ -1523,8 +1523,8 @@ struct ToolLiveSheet: View {
         case .browserTool: Image(systemName: "globe")
         case .readImageTool: Image(systemName: "photo")
         case .memoryTool: Image(systemName: "brain.head.profile")
-        case .delegateTool: Image(systemName: HelperAccent.icon)
-        case .userAskTool: Image(systemName: "questionmark.bubble")
+        case .delegateTool: Image(systemName: CompatSystemSymbol.name(HelperAccent.icon))
+        case .userAskTool: Image(systemName: CompatSystemSymbol.name("questionmark.bubble"))
         case .info: Image(systemName: "arrow.triangle.2.circlepath")
         case .text: Image(systemName: "text.alignleft")
         case .thinking:
@@ -3166,7 +3166,7 @@ private struct ToolPreviewThumbnail: View {
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 2)
                     .background(Color.black.opacity(0.6))
-                    .clipShape(UnevenRoundedRectangle(bottomLeadingRadius: 8, bottomTrailingRadius: 8))
+                    .clipShape(RoundedRectangle(cornerRadius: 8))
             }
         }
         .shadow(color: .black.opacity(0.3), radius: 10, x: 0, y: 3)
@@ -3509,7 +3509,7 @@ private struct ToolStatusBar: View {
             // them would fire on the same hold. The preview is an opaque card
             // because the bar's glass does not survive the lift snapshot.
             .contentShape(Rectangle())
-            .contextMenu {
+            .compatContextMenu {
                 Toggle(isOn: FloatingToolBar.toolPreviewBinding) {
                     Label(AppLocalized("Tool Preview Window"), systemImage: "rectangle.inset.topleft.filled")
                 }
@@ -3607,7 +3607,7 @@ private struct ToolStatusBar: View {
                              enabled: Bool,
                              step: @escaping () -> Void,
                              jump: @escaping () -> Void) -> some View {
-        Image(systemName: glyph)
+        Image(systemName: CompatSystemSymbol.name(glyph))
             .font(.system(size: 10, weight: .semibold))
             .foregroundStyle(enabled ? ChatColors.primaryText : ChatColors.tertiaryText)
             .frame(width: 20, height: 20)

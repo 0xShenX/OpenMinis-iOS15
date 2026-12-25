@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 // [T-p2-helper-block-render] Dedicated rendering for a `delegate_task` block.
 // The generic tool capsule / thumbnail / live sheet all print `block.content`,
@@ -273,11 +274,11 @@ struct HelperBlockView: View {
                 // Queued is not a failure — it is waiting its turn, and an
                 // exclamation mark read as something having gone wrong. Pause
                 // matches the accent colour `statusColor` already gives it.
-                Image(systemName: Self.finishedGlyph(status))
+                Image(systemName: CompatSystemSymbol.name(Self.finishedGlyph(status)))
                     .font(.system(size: 13, weight: .bold))
                     .foregroundStyle(HelperBlockInfo.statusColor(status))
             } else {
-                Image(systemName: HelperAccent.glyph).font(.system(size: 13)).foregroundStyle(HelperAccent.color)
+                Image(systemName: CompatSystemSymbol.name(HelperAccent.glyph)).font(.system(size: 13)).foregroundStyle(HelperAccent.color)
             }
         }
     }
@@ -306,7 +307,7 @@ struct HelperBlockView: View {
             HStack(spacing: 6) {
                 if let tool {
                     HStack(spacing: 3) {
-                        Image(systemName: HelperAccent.symbol(forTool: tool)).font(.system(size: 10, weight: .semibold))
+                        Image(systemName: CompatSystemSymbol.name(HelperAccent.symbol(forTool: tool))).font(.system(size: 10, weight: .semibold))
                         Text(HelperAccent.displayName(forTool: tool)).font(.system(size: 11, weight: .semibold))
                     }
                     .foregroundStyle(HelperAccent.color)
@@ -404,7 +405,7 @@ struct HelperThumbnailView: View {
         }()
         VStack(alignment: .leading, spacing: 2) {
             HStack(spacing: 3) {
-                Image(systemName: HelperAccent.glyph).font(.system(size: 7, weight: .bold))
+                Image(systemName: CompatSystemSymbol.name(HelperAccent.glyph)).font(.system(size: 7, weight: .bold))
                 Text(AppLocalized("Agent")).font(.system(size: 6, weight: .bold))
             }
             .foregroundStyle(HelperAccent.color)
@@ -417,7 +418,7 @@ struct HelperThumbnailView: View {
             case .running(let tool, let activity, let clock):
                 if let tool {
                     HStack(spacing: 2) {
-                        Image(systemName: HelperAccent.symbol(forTool: tool)).font(.system(size: 6, weight: .bold))
+                        Image(systemName: CompatSystemSymbol.name(HelperAccent.symbol(forTool: tool))).font(.system(size: 6, weight: .bold))
                         Text(HelperAccent.displayName(forTool: tool)).font(.system(size: 6, weight: .semibold))
                     }
                     .foregroundStyle(HelperAccent.color)
@@ -494,6 +495,13 @@ struct HelperDetailCard: View {
     @State private var digest: SubAgentRunDigest?
     @State private var clock = SubAgentRunClock()
     @State private var now = Date()
+    /// [T-subagent-composer-overflow] How much of the sheet the keyboard
+    /// covers. The sub-agent steer field sits at the very END of this scroll
+    /// view: when the content is shorter than the viewport there is nothing
+    /// left to scroll, so focusing it put the field behind the keyboard on
+    /// iOS 15 (the sheet resizes, the content does not). Reserve the overlap as
+    /// scrollable slack so the field can always be brought above the keyboard.
+    @State private var keyboardOverlap: CGFloat = 0
 
     private var childId: String? {
         block.helperChildSessionId
@@ -530,7 +538,7 @@ struct HelperDetailCard: View {
                         VStack(alignment: .leading, spacing: 6) {
                             if let tool {
                                 HStack(spacing: 6) {
-                                    Image(systemName: HelperAccent.symbol(forTool: tool)).font(.system(size: 13, weight: .semibold))
+                                    Image(systemName: CompatSystemSymbol.name(HelperAccent.symbol(forTool: tool))).font(.system(size: 13, weight: .semibold))
                                     Text(HelperAccent.displayName(forTool: tool)).font(.system(size: 14, weight: .semibold))
                                 }
                                 .foregroundStyle(HelperAccent.color)
@@ -634,6 +642,11 @@ struct HelperDetailCard: View {
                 // [T-agent-detail-buttons] The live conversation is reached
                 // from the sheet's top-right chat-bubble button; no second
                 // entry at the bottom.
+                //
+                // Scrollable slack for the keyboard (see keyboardOverlap).
+                Color.clear
+                    .frame(height: keyboardOverlap)
+                    .accessibilityHidden(true)
             }
             .padding(.horizontal, 12)
             .padding(.top, 12)
@@ -662,6 +675,23 @@ struct HelperDetailCard: View {
         // final figures once more so the chips and the timeline are complete.
         .onChange(of: info.isRunning) { running in
             if !running { Task { await loadChildFacts() } }
+        }
+        // [T-subagent-composer-overflow] Track how much the keyboard covers.
+        // The sheet itself resizes, but a scroll view whose content is shorter
+        // than the viewport has no slack to lift the focused field, so reserve
+        // exactly the overlap (see the Color.clear spacer above).
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillChangeFrameNotification)) { note in
+            guard let frame = note.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect else { return }
+            // Keyboard frames are in screen coordinates (same source of truth as
+            // AIChatView's dock detection), so compare against the screen.
+            let screen = (note.object as? UIScreen)
+                ?? UIApplication.shared.connectedScenes.compactMap { ($0 as? UIWindowScene)?.screen }.first
+            guard let bounds = screen?.bounds else { return }
+            let overlap = max(0, bounds.maxY - frame.minY)
+            if abs(overlap - keyboardOverlap) > 0.5 { keyboardOverlap = overlap }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in
+            if keyboardOverlap != 0 { keyboardOverlap = 0 }
         }
     }
 
@@ -982,7 +1012,7 @@ struct AgentDetailCard<Trailing: View, Content: View>: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack(spacing: 6) {
-                Image(systemName: icon)
+                Image(systemName: CompatSystemSymbol.name(icon))
                     .font(.system(size: 12))
                     .foregroundStyle(iconTint)
                 Text(title)

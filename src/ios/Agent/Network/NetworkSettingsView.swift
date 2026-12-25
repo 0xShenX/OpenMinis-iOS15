@@ -92,13 +92,13 @@ struct NetworkSettingsView: View {
             login.screenDisappeared()
         }
         .sheet(item: $editingProxy) { proxy in
-            NavigationStack { ProxyEditorView(proxy: proxy) }
+            CompatNavigationStack { ProxyEditorView(proxy: proxy) }
         }
         .sheet(isPresented: $showAuthKey) {
-            NavigationStack { AuthKeyView() }
+            CompatNavigationStack { AuthKeyView() }
         }
         .sheet(isPresented: $addingProviderRoutes) {
-            NavigationStack { AddProviderRoutesView() }
+            CompatNavigationStack { AddProviderRoutesView() }
         }
         .confirmationDialog("Sign out and remove this device from Tailscale?",
                             isPresented: $confirmClear, titleVisibility: .visible) {
@@ -213,7 +213,7 @@ struct NetworkSettingsView: View {
                 NavigationLink {
                     TailscaleControlServerView()
                 } label: {
-                    LabeledContent {
+                    CompatLabeledContent {
                         Text(hub.settings.controlURL.isEmpty
                              ? AppLocalized("Tailscale (Default)")
                              : (URL(string: hub.settings.controlURL)?.host ?? hub.settings.controlURL))
@@ -257,7 +257,7 @@ struct NetworkSettingsView: View {
                     NavigationLink {
                         TailscalePeersView()
                     } label: {
-                        LabeledContent {
+                        CompatLabeledContent {
                             Text(verbatim: "\(hub.tailscale.peers.filter(\.online).count)/\(hub.tailscale.peers.count)")
                         } label: {
                             NetworkRowLabel("Devices", symbol: "desktopcomputer", color: .indigo)
@@ -680,7 +680,7 @@ private struct ProxyEditorView: View {
                                   name: Text("Bypass"))
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
-                    .lineLimit(1...4)
+                    .compatLineLimit(1...4)
             } header: {
                 Text("Bypass")
             } footer: {

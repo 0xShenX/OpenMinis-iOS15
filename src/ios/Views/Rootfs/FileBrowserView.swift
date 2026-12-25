@@ -212,7 +212,7 @@ struct FileBrowserView: View {
         .sheet(item: $moveOrCopyItem) { item in
             let minisPath = viewModel.rootPath.appendingPathComponent("var/minis")
             let initial = FileManager.default.fileExists(atPath: minisPath.path) ? minisPath : nil
-            NavigationStack {
+            CompatNavigationStack {
                 DirectoryPickerView(
                     rootPath: viewModel.rootPath,
                     rootLabel: viewModel.rootLabel,
@@ -411,7 +411,7 @@ private struct FilePreviewSheet: View {
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        NavigationStack {
+        CompatNavigationStack {
             content
                 .navigationTitle(item.name)
                 .navigationBarTitleDisplayMode(.inline)
@@ -483,8 +483,8 @@ private struct MarkdownFilePreview: View {
             }
         }
         .toolbar {
-            if case .loaded = loadState {
-                ToolbarItem(placement: .topBarLeading) {
+            ToolbarItem(placement: .topBarLeading) {
+                if case .loaded = loadState {
                     // Single toggle button, NOT a segmented Picker.
                     //
                     // A `.segmented` Picker asks for the width of all its
@@ -696,7 +696,7 @@ private struct FileInfoView: View {
         List {
             Section {
                 VStack(spacing: 12) {
-                    Image(systemName: item.iconName)
+                    Image(systemName: CompatSystemSymbol.name(item.iconName))
                         .font(.system(size: 48))
                         .foregroundStyle(.secondary)
                     Text("Preview not available")
@@ -857,7 +857,7 @@ struct FileItemRow<Actions: View>: View {
                 .lineLimit(1)
             }
             // The separator starts under the name, not under the icon.
-            .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
+            .compatListRowSeparatorLeading()
 
             Spacer(minLength: 8)
 
@@ -1291,9 +1291,8 @@ class FileBrowserViewModel: ObservableObject {
 
     /// If `removedURL` lives inside a session's per-session minis directory
     /// (`Library/MinisChat/minis/<sid>/<subdir>/<rel>`), queue a SessionFile
-    /// cloud-delete so peer devices stop seeing the file. Silent when the URL
-    /// is outside any session tree (e.g. shared/skills/memory deletes — those
-    /// are not SessionFile-scoped) or when sync isn't configured.
+    /// cloud-delete so peer devices stop seeing the file. Global workspace
+    /// files are shared-file storage and are intentionally not SessionFiles.
     private static func queueSessionFileCloudDelete(forRemovedURL removedURL: URL) {
         let baseURL = ChatStore.shared.minisBaseURL
             .resolvingSymlinksInPath().standardized
@@ -1312,12 +1311,12 @@ class FileBrowserViewModel: ObservableObject {
         let rel = String(parts[1])
         guard !sid.isEmpty, !rel.isEmpty else { return }
 
-        // Only the session-scoped subdirs are SessionFiles. Filter early
-        // so global trees (memory/skills/shared) and stray dirs don't
-        // produce phantom cloud deletes.
+        // Only the session-scoped subdirs are SessionFiles. Global
+        // workspace/skills/memory/shared trees have their own storage
+        // and backup/sync paths.
         let firstSlash = rel.firstIndex(of: "/")
         let subdir: String = firstSlash.map { String(rel[..<$0]) } ?? rel
-        let scoped: Set<String> = ["workspace", "attachments", "browser", "offloads"]
+        let scoped: Set<String> = ["attachments", "browser", "offloads"]
         guard scoped.contains(subdir) else { return }
 
         let traceLogger = AppLogger(category: "SessionFileTracker")
@@ -1889,7 +1888,7 @@ private struct DirectoryPickerView: View {
 }
 
 #Preview {
-    NavigationStack {
+    CompatNavigationStack {
         FileBrowserView()
     }
 }
@@ -2046,12 +2045,11 @@ struct PathBreadcrumbBar: View {
             // name (a session's UUID folder, a long mount name) drew at full
             // width and spilled over its neighbours. CappedWidth gives the
             // Text a real width, so the middle truncation happens.
-            CappedWidth(maxWidth: Self.maxComponentWidth - 20) {
-                Text(components[index])
-                    .font(.subheadline.weight(current ? .semibold : .regular))
-                    .lineLimit(1)
-                    .truncationMode(.middle)
-            }
+            Text(components[index])
+                .font(.subheadline.weight(current ? .semibold : .regular))
+                .lineLimit(1)
+                .truncationMode(.middle)
+                .frame(maxWidth: Self.maxComponentWidth - 20)
             .foregroundStyle(current ? Color.primary : Color.accentColor)
             .padding(.horizontal, 10)
             .padding(.vertical, 6)
@@ -2113,6 +2111,7 @@ struct PathBreadcrumbBar: View {
 /// Lays its one child out at its natural width, but never wider than
 /// `maxWidth` - also where the parent proposes no width at all (a horizontal
 /// ScrollView), which `.frame(maxWidth:)` cannot do. [T-path-capsule-long-name]
+@available(iOS 16.0, *)
 struct CappedWidth: Layout {
     let maxWidth: CGFloat
 

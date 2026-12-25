@@ -331,8 +331,26 @@ private struct EnvVarFormSheet: View {
         EnvVarStore.isValidKey(key)
     }
 
+    /// `TextField(axis:)` and the range `lineLimit` are iOS 16; iOS 15 keeps a
+    /// single-line field and the same save path.
+    @ViewBuilder
+    private var shortcutValueField: some View {
+        if #available(iOS 16.0, *) {
+            TextField("Value", text: $value, axis: .vertical)
+                .compatLineLimit(1...8)
+                .font(.system(.body, design: .monospaced))
+                .autocorrectionDisabled()
+                .focused($focusedField, equals: .value)
+        } else {
+            TextField("Value", text: $value)
+                .font(.system(.body, design: .monospaced))
+                .autocorrectionDisabled()
+                .focused($focusedField, equals: .value)
+        }
+    }
+
     var body: some View {
-        NavigationStack {
+        CompatNavigationStack {
             Form {
                 Section {
                     TextField("NAME", text: Binding(
@@ -360,7 +378,7 @@ private struct EnvVarFormSheet: View {
                         // note) can span lines; a single-line field would
                         // flatten it on save.
                         TextField("Value", text: $value, axis: .vertical)
-                            .lineLimit(1...8)
+                            .compatLineLimit(1...8)
                             .monospacedInput(value)
                             .autocorrectionDisabled()
                             .focused($focusedField, equals: .value)
@@ -416,7 +434,7 @@ private struct EnvVarFormSheet: View {
                         TextEditor(text: $note)
                             .frame(minHeight: 80)
                             .focused($focusedField, equals: .note)
-                            .scrollContentBackground(.hidden)
+                            .compatHiddenScrollBackground()
                     }
                 }
 
@@ -462,7 +480,7 @@ private struct EnvVarFormSheet: View {
                 }
             }
         }
-        .presentationDetents([.medium, .large])
+        .compatPresentationDetentsMediumLarge()
         .alert(
             AppLocalized("Delete this variable?"),
             isPresented: $showingDeleteConfirm
@@ -622,7 +640,7 @@ private struct EnvVarExportSheet: View {
     }
 
     var body: some View {
-        NavigationStack {
+        CompatNavigationStack {
             Form {
                 Section {
                     Picker(AppLocalized("Format", comment: "Env var export mode picker"), selection: $mode) {

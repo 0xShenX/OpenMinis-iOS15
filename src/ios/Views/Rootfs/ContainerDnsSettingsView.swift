@@ -47,8 +47,8 @@ struct ContainerNetworkSection: View {
                 }
             }
             if mode == .custom {
-                TextField("One IPv4 or IPv6 address per line", text: $draft, axis: .vertical)
-                    .lineLimit(2...6)
+                TextEditor(text: $draft)
+                    .compatLineLimit(2...6)
                     .font(.system(.body, design: .monospaced))
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
@@ -66,7 +66,7 @@ struct ContainerNetworkSection: View {
                     .disabled(!parsed.invalid.isEmpty || parsed.servers.isEmpty || !draftChanged)
             }
             if !inUse.isEmpty {
-                LabeledContent("In Use", value: inUse.joined(separator: "\n"))
+                CompatLabeledContent("In Use", value: inUse.joined(separator: "\n"))
                     .font(.system(.footnote, design: .monospaced))
             }
         } header: {

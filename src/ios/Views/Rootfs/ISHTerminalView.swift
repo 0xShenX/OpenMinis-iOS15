@@ -132,8 +132,8 @@ struct ISHTerminalView: View {
         .navigationTitle("Minis Shell")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            if showCloseButton {
-                ToolbarItem(placement: .navigationBarLeading) {
+            ToolbarItem(placement: .navigationBarLeading) {
+                if showCloseButton {
                     Button { dismiss() } label: {
                         Image(systemName: "xmark")
                     }
@@ -184,12 +184,12 @@ struct ISHTerminalView: View {
             }
         }
         .sheet(isPresented: $showFileBrowser) {
-            NavigationStack {
+            CompatNavigationStack {
                 FileBrowserView()
             }
         }
         .sheet(isPresented: $showRootfsManagement) {
-            NavigationStack {
+            CompatNavigationStack {
                 RootfsManagementView()
             }
         }
@@ -533,7 +533,7 @@ struct QuickCommandButton: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: 4) {
-                Image(systemName: icon)
+                Image(systemName: CompatSystemSymbol.name(icon))
                     .font(.caption)
                 Text(label)
                     .font(.caption)
@@ -548,7 +548,7 @@ struct QuickCommandButton: View {
 }
 
 #Preview {
-    NavigationStack {
+    CompatNavigationStack {
         ISHTerminalView()
     }
 }

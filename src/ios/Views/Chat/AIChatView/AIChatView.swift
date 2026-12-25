@@ -497,7 +497,7 @@ struct AIChatView: View {
     @State private var providerImportResult: String?
     /// [T-multi-select-share] The open share picker (long-press "Share…" or "…" → Share…).
     @State var shareRequest: ChatShareRequest?
-    @State private var selectedPhotoItems: [PhotosPickerItem] = []
+    @State private var selectedPhotoItems: [CompatPhotoPickerItem] = []
     @State var attachmentGridHeight: CGFloat = 0
     @State var transcriptHeight: CGFloat = 0
     /// Tracks how much of recognizedText has already been appended to inputText.
@@ -1005,7 +1005,7 @@ struct AIChatView: View {
                 // 0), so the overlay below gets the chat's width to place
                 // its button in the scroll buttons' column.
                 .frame(maxWidth: .infinity)
-                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height in
+                .compatOnGeometryChange(for: CGFloat.self) { $0.size.height } action: { height in
                     if abs(height - topBannersHeight) > 0.5 { topBannersHeight = height }
                 }
                 // [FEAT-261030-09] "Questions waiting", right of the
@@ -1025,7 +1025,7 @@ struct AIChatView: View {
         // nothing gets its bar hidden on a presentation event and never shown
         // again - the trap HelperSheet's transcript page pins the same way
         // (T-agent-transcript-navbar-lost). A pushed chat shows it anyway.
-        .toolbar(.visible, for: .navigationBar)
+        .compatNavigationBarHidden(false)
         // [T-ios-navbar-toolbar-host] The ENTIRE toolbar now lives inside an
         // equatable-gated host child. Root cause of the mid-streaming "..."
         // menu refresh (4th attempt, this one from instrumentation): with
@@ -1117,13 +1117,13 @@ struct AIChatView: View {
             }
         }
         .sheet(item: $browseMinisFolder) { target in
-            NavigationStack {
+            CompatNavigationStack {
                 FileBrowserView(rootPath: target.root, initialPath: target.folder, rootLabel: target.label)
             }
         }
         .sheet(item: $locateDownloadTarget) { target in
             if let sid = vm.sessionId {
-                NavigationStack {
+                CompatNavigationStack {
                     FileBrowserView(
                         rootPath: AIChatViewModel.minisWorkspacePersistentDir(for: sid),
                         rootLabel: "/var/minis/workspace",
@@ -1277,8 +1277,8 @@ struct AIChatView: View {
         }
         .sheet(item: $previewAudioFile) { fileURL in
             MinisAudioPreviewView(fileURL: fileURL)
-                .presentationDetents([.large])
-                .presentationDragIndicator(.hidden)
+                .compatPresentationDetents([.large])
+                .compatPresentationDragIndicator(.hidden)
         }
         .sheet(item: $previewTextFile) { fileURL in
             MinisTextPreviewView(fileURL: fileURL)
@@ -1371,7 +1371,7 @@ struct AIChatView: View {
             })
         }
         .sheet(isPresented: $showFileBrowser) {
-            NavigationStack {
+            CompatNavigationStack {
                 let base = RootfsManager.shared.dataPath
                 FileBrowserView(rootPath: base, initialPath: base.appendingPathComponent("var/minis"), rootLabel: "/")
             }
@@ -1391,7 +1391,7 @@ struct AIChatView: View {
                              })
         }
         .sheet(isPresented: $showModelPicker) {
-            NavigationStack {
+            CompatNavigationStack {
                 // [INV-261108-02 round 3] Never creates a session: on a chat
                 // without one the pick is kept on the draft (or bound to the
                 // session a send is creating right now).
@@ -1400,11 +1400,11 @@ struct AIChatView: View {
                                    onDraftChoice: { vm.chooseModelForDraft($0) },
                                    draftGroupId: vm.initialGroupId, draftEntryId: vm.draftEntryId)
             }
-            .presentationDetents([.large])
+            .compatPresentationDetents([.large])
         }
         .sheet(isPresented: $showTokenUsage) {
             TokenUsageSheet(vm: cached.vm)
-                .presentationDetents([.fraction(0.8), .large])
+                .compatPresentationDetents([.fraction(0.8), .large])
         }
         .sheet(item: $shareRequest) { request in
             ChatShareSelectionView(request: request)
@@ -1503,7 +1503,7 @@ struct AIChatView: View {
             // now the cover is gone, so a dropped registration is restored.
             toolbarOverlayCloseEpoch &+= 1
         } content: {
-            NavigationStack {
+            CompatNavigationStack {
                 ISHTerminalView(sessionId: vm.sessionId, showCloseButton: true, initCommand: terminalInitCommand)
                     .onAppear {
                         if let sid = vm.sessionId {
@@ -1547,8 +1547,8 @@ struct AIChatView: View {
                 }
             )
         }
-        .photosPicker(isPresented: $showPhotoPicker, selection: $selectedPhotoItems,
-                      maxSelectionCount: 50, matching: .any(of: [.images, .videos]))
+        .compatPhotosPicker(isPresented: $showPhotoPicker, selection: $selectedPhotoItems,
+                            maxSelectionCount: 50)
         .onChange(of: selectedPhotoItems) { items in
             guard !items.isEmpty else { return }
             // [T-ios-photo-pick-placeholder] 1) Insert a loading placeholder chip
@@ -1565,7 +1565,7 @@ struct AIChatView: View {
 
             // Snapshot per-item metadata synchronously (PHAsset fetch + UTI) so the
             // concurrent loaders don't touch SwiftUI state or PhotosUI mid-flight.
-            struct PickJob { let id: UUID; let item: PhotosPickerItem; let isVideo: Bool; let ext: String?; let date: Date? }
+            struct PickJob { let id: UUID; let item: CompatPhotoPickerItem; let isVideo: Bool; let ext: String?; let date: Date? }
             let jobs: [PickJob] = zip(placeholderIDs, items).map { pid, item in
                 let isVideo = item.supportedContentTypes.contains(where: { $0.conforms(to: .movie) })
                 var assetDate: Date?
@@ -1585,14 +1585,14 @@ struct AIChatView: View {
                     for job in jobs {
                         group.addTask {
                             if job.isVideo {
-                                if let videoURL = try? await job.item.loadTransferable(type: VideoFileTransferable.self) {
+                                if let videoURL = try? await job.item.loadVideoFile() {
                                     await MainActor.run {
-                                        vm.finalizeVideoPlaceholder(id: job.id, from: videoURL.url, originalDate: job.date)
+                                        vm.finalizeVideoPlaceholder(id: job.id, from: videoURL, originalDate: job.date)
                                     }
                                 } else {
                                     await MainActor.run { vm.markPlaceholderFailed(id: job.id) }
                                 }
-                            } else if let data = try? await job.item.loadTransferable(type: Data.self) {
+                            } else if let data = try? await job.item.loadImageData() {
                                 // Preserve original encoded bytes (PNG transparency,
                                 // HEIC, animated GIFs, EXIF) — written verbatim.
                                 await MainActor.run {
@@ -2038,7 +2038,7 @@ struct AIChatView: View {
                 inputBarHealthProbe?.cancel()
                 let probeBaseline = inputBarGeometryTick
                 inputBarHealthProbe = Task { @MainActor in
-                    try? await Task.sleep(for: .milliseconds(900))
+                    try? await Task.sleep(nanoseconds: 900_000_000)
                     guard !Task.isCancelled else { return }
                     let ticked = inputBarGeometryTick != probeBaseline
                     let age = inputBarLastGeometryAt.map { CFAbsoluteTimeGetCurrent() - $0 } ?? -1

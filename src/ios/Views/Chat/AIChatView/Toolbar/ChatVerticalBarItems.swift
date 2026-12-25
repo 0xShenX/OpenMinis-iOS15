@@ -240,7 +240,7 @@ struct ReadRepliesControlPanel: View {
         .onAppear(perform: refreshModelLabel)
         .onChange(of: player.activeModelLabel) { _ in refreshModelLabel() }
         .sheet(isPresented: $showsModelPicker, onDismiss: refreshModelLabel) {
-            NavigationStack {
+            CompatNavigationStack {
                 UnifiedModelPicker(config: .voiceOutput())
             }
         }

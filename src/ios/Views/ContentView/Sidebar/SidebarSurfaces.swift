@@ -212,15 +212,15 @@ private struct FolderSurface: ViewModifier {
     private var shape: AnyShape {
         switch kind {
         case .lone:
-            return AnyShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+            return CompatAnyShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
         case .top:
-            return AnyShape(UnevenRoundedRectangle(
+            return CompatAnyShape(CompatUnevenRoundedRectangle(
                 topLeadingRadius: 16, bottomLeadingRadius: 0,
                 bottomTrailingRadius: 0, topTrailingRadius: 16, style: .continuous))
         case .middle:
-            return AnyShape(Rectangle())
+            return CompatAnyShape(Rectangle())
         case .bottom:
-            return AnyShape(UnevenRoundedRectangle(
+            return CompatAnyShape(CompatUnevenRoundedRectangle(
                 topLeadingRadius: 0, bottomLeadingRadius: 16,
                 bottomTrailingRadius: 16, topTrailingRadius: 0, style: .continuous))
         }
@@ -305,7 +305,7 @@ struct SplitColumnSurface: ViewModifier {
     func body(content: Content) -> some View {
         let dark = colorScheme == .dark
         content
-            .scrollContentBackground(dark ? .hidden : .automatic)
+            .compatHiddenScrollBackground()
             .background {
                 if dark {
                     Self.darkBackground.ignoresSafeArea()
@@ -318,12 +318,12 @@ struct FolderCardBackground: ViewModifier {
     let isDropTarget: Bool
     let isExpanded: Bool
 
-    private var dropShape: AnyShape {
+    private var dropShape: CompatAnyShape {
         isExpanded
-            ? AnyShape(UnevenRoundedRectangle(
+            ? CompatAnyShape(CompatUnevenRoundedRectangle(
                 topLeadingRadius: 16, bottomLeadingRadius: 0,
                 bottomTrailingRadius: 0, topTrailingRadius: 16, style: .continuous))
-            : AnyShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+            : CompatAnyShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
     }
 
     func body(content: Content) -> some View {

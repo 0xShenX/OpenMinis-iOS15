@@ -228,6 +228,24 @@ struct ChatToolbarHost<Title: View, Trailing: View>: View, Equatable {
             NavbarEvalStats.logger.info("[NavbarEval] toolbarHostEval=\(NavbarEvalStats.titleEval) (toolbarPass=\(NavbarEvalStats.toolbarPass))")
         }()
         #endif
+        toolbarHost
+    }
+
+    @ViewBuilder
+    private var toolbarHost: some View {
+        if showsTrailing {
+            toolbarAnchor.toolbar {
+                ToolbarItem(placement: .principal) { title() }
+                ToolbarItem(placement: .topBarTrailing) { trailing() }
+            }
+        } else {
+            toolbarAnchor.toolbar {
+                ToolbarItem(placement: .principal) { title() }
+            }
+        }
+    }
+
+    private var toolbarAnchor: some View {
         Color.clear
             .frame(width: 0, height: 0)
             .allowsHitTesting(false)
@@ -437,6 +455,18 @@ private struct ChatTrailingMenu: View, Equatable {
             // either is on. Not on a Mac: no auto-lock, no OLED to protect.
             if !ProcessInfo.processInfo.isiOSAppOnMac {
                 Menu {
+                    // [T-auto-compact-budget] The soft budget was only
+                    // reachable from the near-capacity alert; this is the
+                    // discoverable switch next to the other chat toggles.
+                    Toggle(isOn: Binding(
+                        get: { AutoCompactionPreferences.enabled },
+                        set: { newValue in
+                            guard newValue != AutoCompactionPreferences.enabled else { return }
+                            UserDefaults.standard.set(newValue, forKey: AutoCompactionPreferences.enabledKey)
+                        }
+                    )) {
+                        Label(AppLocalized("Auto Compaction"), systemImage: "arrow.triangle.2.circlepath")
+                    }
                     Toggle(isOn: Binding(
                         get: { keepAwakeEnabled },
                         set: { setKeepAwake($0) }
@@ -479,7 +509,7 @@ private struct ChatTrailingMenu: View, Equatable {
                     )) {
                         // [T-codex-speed-icons] Same outline bolt as Fast in
                         // the Speed submenu; the switch itself is unchanged.
-                        Label(AppLocalized("Enable Fast Mode"), systemImage: SpeedTier.fast.symbol)
+                        Label(AppLocalized("Enable Fast Mode"), systemImage: CompatSystemSymbol.name(SpeedTier.fast.symbol))
                     }
                 } else if showFastModeToggle {
                     Menu {
@@ -488,7 +518,7 @@ private struct ChatTrailingMenu: View, Equatable {
                             set: { setSpeedTier($0) }
                         )) {
                             ForEach(SpeedTier.allCases, id: \.self) { tier in
-                                Label(tier.title, systemImage: tier.symbol).tag(tier)
+                                Label(tier.title, systemImage: CompatSystemSymbol.name(tier.symbol)).tag(tier)
                             }
                         } label: { EmptyView() }
                     } label: {
@@ -498,7 +528,7 @@ private struct ChatTrailingMenu: View, Equatable {
                             Text(AppLocalized("Fast Mode"))
                             Text(verbatim: speedTier.title)
                         } icon: {
-                            Image(systemName: SpeedTier.entrySymbol)
+                            Image(systemName: CompatSystemSymbol.name(SpeedTier.entrySymbol))
                         }
                     }
                 }
@@ -666,6 +696,7 @@ struct ChatTrailingMenuButton: UIViewRepresentable {
     /// icon-sized footprint and the system wraps it in the same round glass
     /// as a plain toolbar icon (a representable otherwise accepts the full
     /// proposed width -> stretched capsule, the 2026-07-17 regression).
+    @available(iOS 16.0, *)
     func sizeThatFits(_ proposal: ProposedViewSize, uiView: UIButton, context: Context) -> CGSize? {
         uiView.intrinsicContentSize
     }
@@ -808,21 +839,21 @@ struct ChatTrailingMenuButton: UIViewRepresentable {
             let fastOn = key.speedTier != .standard
             // [T-codex-speed-icons] Outline bolt, as Fast in the Speed submenu.
             modelControlGroup.append(UIAction(title: AppLocalized("Enable Fast Mode"),
-                                              image: UIImage(systemName: SpeedTier.fast.symbol),
+                                              image: UIImage(systemName: CompatSystemSymbol.name(SpeedTier.fast.symbol)),
                                               state: fastOn ? .on : .off) { _ in
                 coordinator.parent.setSpeedTier(fastOn ? .standard : .fast)
             })
         } else if key.showFastModeToggle {
             let tiers = SpeedTier.allCases.map { tier in
                 UIAction(title: tier.title,
-                         image: UIImage(systemName: tier.symbol),
+                         image: UIImage(systemName: CompatSystemSymbol.name(tier.symbol)),
                          state: key.speedTier == tier ? .on : .off) { _ in
                     coordinator.parent.setSpeedTier(tier)
                 }
             }
             // [T-fast-mode-menu-name] Same entry name as the SwiftUI menu.
             let speedMenu = UIMenu(title: AppLocalized("Fast Mode"),
-                                   image: UIImage(systemName: SpeedTier.entrySymbol),
+                                   image: UIImage(systemName: CompatSystemSymbol.name(SpeedTier.entrySymbol)),
                                    options: .singleSelection,
                                    children: tiers)
             speedMenu.subtitle = key.speedTier.title
@@ -1329,6 +1360,7 @@ struct ChatNavMenuBarItemInstaller: UIViewRepresentable {
         return view
     }
 
+    @available(iOS 16.0, *)
     func sizeThatFits(_ proposal: ProposedViewSize, uiView: AnchorView, context: Context) -> CGSize? {
         .zero
     }

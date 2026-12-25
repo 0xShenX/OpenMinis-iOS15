@@ -84,7 +84,7 @@ struct ModelGroupDetailView: View {
         .navigationTitle(group?.name ?? "Group")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            ToolbarItem(placement: .secondaryAction) {
+            ToolbarItem(placement: .compatSecondaryAction) {
                 if let group {
                     Button {
                         Pasteboard.string = "group:\(group.id)"
@@ -357,17 +357,17 @@ struct ModelGroupDetailView: View {
         // keyboard drag and the sheet's drag-to-dismiss can share one gesture —
         // the iPadOS 27 abort described at ModelEntryDetailSheet
         // (ProviderInstanceDetailView.swift).
-        .scrollDismissesKeyboard(.immediately)
+        .compatScrollDismissesKeyboardImmediately()
         .environment(\.editMode, $editMode)
         .sheet(isPresented: $showAddModels) {
-            NavigationStack {
+            CompatNavigationStack {
                 UnifiedModelPicker(config: addModelsConfig())
             }
         }
         .sheet(item: $quotaDetailProviderId) { target in
             QuotaDetailSheet(instanceId: target.id)
-                .presentationDetents([.medium, .large])
-                .presentationDragIndicator(.visible)
+                .compatPresentationDetents([.medium, .large])
+                .compatPresentationDragIndicator(.visible)
         }
     }
 
@@ -546,7 +546,7 @@ struct ModelGroupDetailView: View {
     // MARK: - Settings Icon
 
     private func settingsIcon(_ systemName: String, color: Color) -> some View {
-        Image(systemName: systemName)
+        Image(systemName: CompatSystemSymbol.name(systemName))
             .font(.system(size: 9))
             .foregroundStyle(.white)
             .frame(width: 21, height: 21)

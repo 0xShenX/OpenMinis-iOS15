@@ -212,7 +212,7 @@ struct RootfsManagementView: View {
         }
         #if os(iOS)
         .sheet(isPresented: $showFileBrowser) {
-            NavigationStack {
+            CompatNavigationStack {
                 FileBrowserView(rootPath: RootfsManager.shared.dataPath, rootLabel: "/")
             }
         }
@@ -358,7 +358,7 @@ class RootfsManagementViewModel: ObservableObject {
 }
 
 #Preview {
-    NavigationStack {
+    CompatNavigationStack {
         RootfsManagementView()
     }
 }
